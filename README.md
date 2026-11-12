@@ -8,7 +8,7 @@ This repository contains the documentation for the Data Structures course projec
 
 The goal of this project is to design and implement a playable version of the UNO card game while applying fundamental concepts of Data Structures and Algorithms.
 
-The main focus is on implementing the game logic correctly and using appropriate data structures throughout the project.
+The main focus is on implementing the game logic correctly and using appropriate player structures throughout the project.
 
 ## Documentation
 
@@ -18,7 +18,7 @@ The project documentation is provided in the following sections:
 | :--- | :--- |
 | Project Introduction | Project overview, objectives, and project requirements. |
 | UNO Rules | Game introduction, card types, and complete UNO rules. |
-| Technical Design and Implementation | System architecture, required data structures, class design, game engine, recursion, bot logic, CLI commands, coding guidelines, submission requirements, and bonus features. |
+| Technical Design and Implementation | System architecture, required player structures, class design, game engine, recursion, bot logic, CLI commands, coding guidelines, submission requirements, and bonus features. |
 
 Please read all three sections carefully before starting the implementation.
 
