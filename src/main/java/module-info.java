@@ -4,5 +4,6 @@ module org.example.uno {
 
 
     opens org.example.uno to javafx.fxml;
+    opens org.example.uno.View to javafx.fxml;
     exports org.example.uno;
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="690.0" prefWidth="1228.0" stylesheets="@mainMenu.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.mainMenuController">
+   <children>
+      <ImageView fitHeight="690.0" fitWidth="1280.0" layoutY="-1.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@images/menu.png" />
+         </image>
+      </ImageView>
+      <VBox alignment="TOP_CENTER" layoutX="319.0" layoutY="400.0" prefHeight="250.0" prefWidth="594.0" spacing="30.0">
+         <Button defaultButton="true" onAction="#play" styleClass="play-button" text="▶   PLAY" />
+
+         <!-- Other Buttons -->
+
+         <HBox alignment="CENTER" spacing="18">
+
+            <Button styleClass="secondary-button" text="⚙   Settings" />
+
+            <Button onAction="#statistics" styleClass="secondary-button" text="▥   Statistics" />
+
+            <Button onAction="#quit" styleClass="secondary-button" text="⇥   Quit" />
+
+         </HBox>
+
+         <Label styleClass="footer-text" text="© UNO • LET'S PLAY" />
+      </VBox>
+   </children>
+</AnchorPane>
