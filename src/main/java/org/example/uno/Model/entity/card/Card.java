@@ -1,4 +1,4 @@
-package org.example.uno.Model.entity;
+package org.example.uno.Model.entity.card;
 
 public class Card {
     private Color color;
