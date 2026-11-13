@@ -8,12 +8,17 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public class Main extends Application {
+    private static Stage mainStage;
     @Override
     public void start(Stage stage) throws IOException {
+        mainStage = stage;
         FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("mainMenu.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
-        stage.setTitle("UNO");
-        stage.setScene(scene);
-        stage.show();
+        mainStage.setTitle("UNO");
+        mainStage.setScene(scene);
+        mainStage.show();
+    }
+    public static void setScene(Scene scene) {
+        mainStage.setScene(scene);
     }
 }

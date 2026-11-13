@@ -1,6 +1,7 @@
 module org.example.uno {
     requires javafx.controls;
     requires javafx.fxml;
+    requires jdk.compiler;
 
 
     opens org.example.uno to javafx.fxml;
