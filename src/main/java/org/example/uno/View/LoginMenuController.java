@@ -7,9 +7,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import org.example.uno.Controller.AccountManager;
+import org.example.uno.Controller.CurrentAccount;
 import org.example.uno.Main;
+import org.example.uno.Model.entity.Account;
 
 import java.io.IOException;
+
+import static org.example.uno.Controller.CurrentAccount.login;
 
 public class LoginMenuController {
 
@@ -38,13 +43,38 @@ public class LoginMenuController {
         Main.setScene(scene);
     }
 
+    AccountManager accountManager = AccountManager.getInstance();
     @FXML
     void handleLogin(ActionEvent event) {
+        String username = loginUsername.getText();
+        String password = loginPassword.getText();
 
+        try {
+            Account account = accountManager.login(username, password);
+            CurrentAccount.login(account);
+        } catch (IllegalArgumentException ex) {
+            errorLabel.setVisible(true);
+            errorLabel.setText(ex.getMessage());
+        }
     }
 
     @FXML
     void handleRegister(ActionEvent event) {
+        String username = registerUsername.getText();
+        String password = registerPassword.getText();
+        String displayname = displayName.getText();
 
+        try {
+            Account account = accountManager.register(username, password,displayname);
+            CurrentAccount.login(account);
+        } catch (IllegalArgumentException ex) {
+            errorLabel.setVisible(true);
+            errorLabel.setText(ex.getMessage());
+        }
+    }
+
+    @FXML
+    public void initialize() {
+        errorLabel.setVisible(false);
     }
 }
