@@ -52,9 +52,16 @@ public class LoginMenuController {
         try {
             Account account = accountManager.login(username, password);
             CurrentAccount.login(account);
+
+            FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameSetup.fxml"));
+            Scene scene = new Scene(fxmlLoader.load());
+            Main.setScene(scene);
         } catch (IllegalArgumentException ex) {
             errorLabel.setVisible(true);
             errorLabel.setText(ex.getMessage());
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -67,9 +74,16 @@ public class LoginMenuController {
         try {
             Account account = accountManager.register(username, password,displayname);
             CurrentAccount.login(account);
+
+            FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameSetup.fxml"));
+            Scene scene = new Scene(fxmlLoader.load());
+            Main.setScene(scene);
         } catch (IllegalArgumentException ex) {
             errorLabel.setVisible(true);
             errorLabel.setText(ex.getMessage());
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

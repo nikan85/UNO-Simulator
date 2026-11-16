@@ -1,0 +1,8 @@
+.button {
+    -fx-background-color: transparent;
+    -fx-border-radius: 21px;
+}
+.button:hover {
+    -fx-border-color: #d11616;
+    -fx-border-width: 2px;
+}
