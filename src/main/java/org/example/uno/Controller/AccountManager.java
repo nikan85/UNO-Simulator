@@ -43,7 +43,7 @@ public class AccountManager {
 
     public Account login(String username, String password) {
         Account acc = findByUsername(triming(username));
-        if(acc == null || password == null || acc.getPassword().equals(password)) {
+        if(acc == null || password == null || !acc.getPassword().equals(password)) {
             throw new IllegalArgumentException("invalid username or password. try again!");
         }
         return acc;
@@ -55,7 +55,7 @@ public class AccountManager {
         }
         for(int i=0; i<accounts.size(); i++) {
             Account acc = accounts.get(i);
-            if(acc.getUsername()==username) {
+            if(acc.getUsername().equals(username)) {
                 return acc;
             }
         }
