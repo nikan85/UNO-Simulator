@@ -12,7 +12,7 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         mainStage = stage;
-        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("mainMenu.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("Card.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         mainStage.setTitle("UNO");
         mainStage.setScene(scene);
