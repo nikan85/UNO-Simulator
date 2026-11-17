@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="690.0" prefWidth="1228.0" stylesheets="@mainMenu.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.mainMenuController">
+<AnchorPane prefHeight="690.0" prefWidth="1228.0" stylesheets="@css/mainMenu.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.mainMenuController">
    <children>
       <ImageView fitHeight="690.0" fitWidth="1280.0" layoutY="-1.0" pickOnBounds="true" preserveRatio="true">
          <image>

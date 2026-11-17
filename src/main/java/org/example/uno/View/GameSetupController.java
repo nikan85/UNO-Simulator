@@ -20,8 +20,8 @@ public class GameSetupController {
     @FXML
     private Label playerLabel;
 
-    @FXML
-    private Label scoreLabel;
+//    @FXML
+//    private Label scoreLabel;
 
     @FXML
     void addBot(ActionEvent event) {
@@ -39,17 +39,17 @@ public class GameSetupController {
         }
     }
 
-    @FXML
-    void addScore(ActionEvent event) {
-        if(scoreCount < 1000) {
-            scoreCount += 500;
-            if(scoreCount == 0) {
-                scoreLabel.setText("100");
-            } else {
-                scoreLabel.setText(Integer.toString(scoreCount));
-            }
-        }
-    }
+//    @FXML
+//    void addScore(ActionEvent event) {
+//        if(scoreCount < 1000) {
+//            scoreCount += 500;
+//            if(scoreCount == 0) {
+//                scoreLabel.setText("100");
+//            } else {
+//                scoreLabel.setText(Integer.toString(scoreCount));
+//            }
+//        }
+//    }
 
     @FXML
     void minBot(ActionEvent event) {
@@ -67,17 +67,17 @@ public class GameSetupController {
         }
     }
 
-    @FXML
-    void minScore(ActionEvent event) {
-        if(scoreCount > 0) {
-            scoreCount -= 500;
-            if(scoreCount == 0) {
-                scoreLabel.setText("100");
-            } else {
-                scoreLabel.setText(Integer.toString(scoreCount));
-            }
-        }
-    }
+//    @FXML
+//    void minScore(ActionEvent event) {
+//        if(scoreCount > 0) {
+//            scoreCount -= 500;
+//            if(scoreCount == 0) {
+//                scoreLabel.setText("100");
+//            } else {
+//                scoreLabel.setText(Integer.toString(scoreCount));
+//            }
+//        }
+//    }
 
 
     TurnManager tm = TurnManager.getInstance();
@@ -117,7 +117,7 @@ public class GameSetupController {
         name.setText(CurrentAccount.getCurrentAccount().getDisplayName());
         playerLabel.setText(Integer.toString(playerCount));
         botLabel.setText(Integer.toString(botCount));
-        scoreLabel.setText("100");
+//        scoreLabel.setText("100");
     }
 
 }
