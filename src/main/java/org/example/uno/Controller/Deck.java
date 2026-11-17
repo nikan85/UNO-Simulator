@@ -11,14 +11,14 @@ import java.util.Random;
 
 public class Deck {
     private final CustomQueue<Card> drawQueue = new CustomQueue<>();
-    private final CustomStack<Card> discardPile;
+    private final DiscardPile discardPile;
     private final Random random;
     private static final Color[] COLORS = {Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE};
 
-    public Deck(CustomStack<Card> discardPile) {
+    public Deck(DiscardPile discardPile) {
         this(discardPile, new Random());
     }
-    public Deck(CustomStack<Card> discardPile, Random random) {
+    public Deck(DiscardPile discardPile, Random random) {
         if(discardPile == null || random == null) {
             throw new IllegalArgumentException("discardpile and random cant be null");
         }
