@@ -1,0 +1,19 @@
+.submit {
+    -fx-background-color: transparent;
+}
+.submit:hover {
+    -fx-border-color: #d11616;
+    -fx-border-width: 2px;
+    -fx-cursor: HAND;
+}
+.text-field {
+    -fx-text-fill: white;
+    -fx-font-size: 25;
+}
+.back {
+}
+.back:hover {
+    -fx-border-color: #d1c116;
+    -fx-border-width: 2px;
+    -fx-cursor: HAND;
+}

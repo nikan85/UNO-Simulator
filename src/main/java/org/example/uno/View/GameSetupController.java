@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import org.example.uno.Controller.AccountManager;
 import org.example.uno.Controller.CurrentAccount;
+import org.example.uno.Controller.TurnManager;
 import org.example.uno.Main;
 
 import java.io.IOException;
@@ -76,6 +77,24 @@ public class GameSetupController {
                 scoreLabel.setText(Integer.toString(scoreCount));
             }
         }
+    }
+
+
+    TurnManager tm = TurnManager.getInstance();
+
+    @FXML
+    void submit(ActionEvent event) throws IOException {
+        if(playerCount == 1) {
+            tm.setRealPlayers(playerCount);
+            tm.setBots(botCount);
+            //دیگه صفحه اینترنیم رو لود نکنه و مستقفیم بره صفحه بعد بعدی
+        }
+        tm.setRealPlayers(playerCount);
+        tm.setBots(botCount);
+
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("EnterNames.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        Main.setScene(scene);
     }
 
     @FXML

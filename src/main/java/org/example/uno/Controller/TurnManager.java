@@ -5,9 +5,21 @@ import org.example.uno.Model.ds.DoublyNode;
 import org.example.uno.Model.entity.player.Player;
 
 public class TurnManager {
+
+    private static TurnManager instance;
+    public static TurnManager getInstance() {
+        if(instance == null){
+            instance = new TurnManager();
+        }
+        return instance;
+    }
+
     private final DoublyCircularLinkedList<Player> players = new DoublyCircularLinkedList<>();
     private DoublyNode<Player> current;
     private boolean isClockWise = true;
+
+    private int realPlayers = 0;
+    private int bots = 0;
 
     public void addPlayer(Player p) {
         if(p == null) {
@@ -85,5 +97,18 @@ public class TurnManager {
 
     public int getPlayersCount() {
         return players.size();
+    }
+
+    public int getRealPlayers() {
+        return realPlayers;
+    }
+    public void setRealPlayers(int realPlayers) {
+        this.realPlayers = realPlayers;
+    }
+    public int getBots() {
+        return bots;
+    }
+    public void setBots(int bots) {
+        this.bots = bots;
     }
 }

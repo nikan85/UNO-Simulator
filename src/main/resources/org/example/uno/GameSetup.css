@@ -5,4 +5,5 @@
 .button:hover {
     -fx-border-color: #d11616;
     -fx-border-width: 2px;
+    -fx-cursor: HAND;
 }
