@@ -2,10 +2,15 @@ package org.example.uno.View;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
 import org.example.uno.Controller.TurnManager;
+import org.example.uno.Main;
+
+import java.io.IOException;
 
 public class EnterNamesController {
 
@@ -24,7 +29,7 @@ public class EnterNamesController {
     }
 
     @FXML
-    void submit(ActionEvent event) {
+    void submit(ActionEvent event) throws IOException {
         if(playerCounter < c) {
             String name = namebar.getText().trim();
             if(name.isEmpty()) {
@@ -40,7 +45,9 @@ public class EnterNamesController {
             }
 
         } else {
-            //صفحه بعدی لود شه
+            FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("EndGameMode.fxml"));
+            Scene scene = new Scene(fxmlLoader.load());
+            Main.setScene(scene);
         }
     }
 
