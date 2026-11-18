@@ -1,0 +1,204 @@
+package org.example.uno.Controller;
+
+import org.example.uno.Model.ds.CustomStack;
+import org.example.uno.Model.ds.SinglyLinkedList;
+import org.example.uno.Model.entity.card.Card;
+import org.example.uno.Model.entity.card.CardType;
+import org.example.uno.Model.entity.card.Color;
+import org.example.uno.Model.entity.player.Player;
+
+public class Round {
+    private static final int HandSize = 7;
+
+    private final TurnManager turns;
+    private final RuleManager rules = new RuleManager();
+    private final DiscardPile discardPile = new DiscardPile();
+    private final CustomStack<Integer> penaltyStack = new CustomStack<>();
+    private final Deck deck;
+
+    private Color activeColor = Color.NONE;
+    private int pendingPenalty = 0;
+    private boolean waitingInitialColor = false;
+    private boolean finished = false;
+    private Player winner = null;
+    private boolean waitingDrawnDecision = false;
+
+    public Round(TurnManager turns) {
+        if(turns == null || turns.getPlayersCount() < 2) {
+            throw new IllegalArgumentException("a round need at least 2 players");
+        }
+        this.turns = turns;
+        this.deck = new Deck(discardPile);
+    }
+
+
+    public void start() {
+        deck.MakeDeck();
+        Player[] players = turns.getPlayersFromCurrent();
+        for(Player player : players) {
+            player.setHand(new SinglyLinkedList<>());
+            deck.dealingCard(player,HandSize);
+        }
+        Card first = deck.placeFirstCard();
+        applyFirstCard(first);
+    }
+    private void applyFirstCard(Card first) {
+        activeColor = first.getColor();
+        switch (first.getType()) {
+            case SKIP:
+                turns.nextTurn();
+                break;
+
+            case REVERSE:
+                if(turns.getPlayersCount() == 2) {
+                    turns.nextTurn();
+                } else {
+                    turns.reverseDirection();
+                }
+                break;
+
+            case DRAW_TWO:
+                deck.dealingCard(turns.getCurrentPlayer(), 2);
+                turns.nextTurn();
+                break;
+
+            case WILD:
+                waitingInitialColor = true;
+                break;
+
+            default: break;
+        }
+    }
+
+    public void chooseInitialColor(Color color) {
+        if(!waitingInitialColor) {
+            throw new IllegalArgumentException("no color choise needed");
+        }
+        if (color == null || color == Color.NONE) {
+            throw new IllegalArgumentException("choose RED, YELLOW, GREEN or BLUE");
+        }
+        activeColor = color;
+        waitingInitialColor = false;
+    }
+
+
+
+
+    public void playCard(int indx, Color chosenColor) {
+        canAct();
+        if(waitingDrawnDecision) {
+            throw new IllegalStateException("you drew a card. use play drawn or passs");
+        }
+        playFromHand(indx, chosenColor);
+    }
+    private void playFromHand(int index, Color chosenColor) {
+        Player player = turns.getCurrentPlayer();
+        if(index < 0 | index > player.getHandSize()) {
+            throw new IllegalArgumentException("no card at index " + index);
+        }
+        Card card = player.getHand().get(index);
+        if(!rules.isValidPlay(card, getTopCard(), activeColor, player.getHand(), penaltyStack)) {
+            throw new IllegalArgumentException("this card cant be played");
+        }
+        if(card.getType() == CardType.WILD || card.getType() == CardType.WILD_DRAW_FOUR) {
+            if (chosenColor == null || chosenColor == Color.NONE) {
+                throw new IllegalArgumentException("choose RED, YELLOW, GREEN or BLUE (-c <color>)");
+            }
+        }
+
+        player.removeCard(index);
+        waitingDrawnDecision = false;
+        discardPile.push(card);
+        applyCardEffect(card, chosenColor, player);
+    }
+    private void canAct() {
+        if (finished) {
+            throw new IllegalStateException("the round is finished");
+        }
+        if (waitingInitialColor) {
+            throw new IllegalStateException("the starting Wild needs a color first");
+        }
+    }
+    private void applyCardEffect(Card card, Color chosenColor, Player player) {
+        if(card.getType() == CardType.WILD || card.getType() == CardType.WILD_DRAW_FOUR) {
+            card.setColor(chosenColor);
+            activeColor = chosenColor;
+        } else {
+            activeColor = card.getColor();
+        }
+
+        if(card.getType() == CardType.DRAW_TWO || card.getType() == CardType.WILD_DRAW_FOUR) {
+            int value = rules.penaltyValue(card);
+            penaltyStack.push(value);
+            pendingPenalty += value;
+        }
+
+        if(player.hasEmptyHand()) {
+            finished = true;
+            winner = player;
+            return;
+        }
+        if(card.getType() == CardType.SKIP) {
+            turns.skipPlayer();
+        } else if(card.getType() == CardType.REVERSE) {
+            turns.applyReverse();
+        } else {
+            turns.nextTurn();
+        }
+    }
+
+    public Card draw() {
+        canAct();
+        if(waitingDrawnDecision) {
+            throw new IllegalStateException("you already drew. use play or pass");
+        }
+        Player player = turns.getCurrentPlayer();
+
+        if(!penaltyStack.isEmpty()) {
+            int total = sumPenalty(penaltyStack);
+            pendingPenalty = 0;
+            deck.dealingCard(player, total);
+            turns.nextTurn();
+            return null;
+        }
+
+        Card drawn = deck.drawCard();
+        if(drawn == null) {
+            turns.nextTurn();
+            return null;
+        }
+        player.addCard(drawn);
+        if(rules.isValidPlay(drawn, getTopCard(),activeColor, player.getHand(), penaltyStack)) {
+            waitingDrawnDecision = true;
+        } else {
+            turns.nextTurn();
+        }
+        return drawn;
+    }
+    public void playDraw(Color chosenColor) {
+        canAct();
+        if(!waitingDrawnDecision) {
+            throw new IllegalStateException("there is no drawn card top play");
+        }
+        Player player = turns.getCurrentPlayer();
+        playFromHand(player.getHandSize() - 1, chosenColor);
+    }
+    private static int sumPenalty(CustomStack<Integer> stack) {
+        if(stack.isEmpty()) return 0;
+
+        return stack.pop() + sumPenalty(stack);
+    }
+
+    public void pass() {
+        canAct();
+        if(!waitingDrawnDecision) {
+            throw new IllegalStateException("you cant pass after draw a playeble card");
+        }
+        waitingDrawnDecision = false;
+        turns.nextTurn();
+    }
+
+    public Card getTopCard() {
+        return discardPile.peek();
+    }
+}

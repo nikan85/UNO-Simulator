@@ -75,6 +75,19 @@ public class TurnManager {
         advanceTurn(2);
     }
 
+    public Player[] getPlayersFromCurrent() {
+        if (current == null) {
+            throw new IllegalStateException("no players in the game");
+        }
+        Player[] result = new Player[players.size()];
+        DoublyNode<Player> node = current;
+        for(int i=0; i<result.length; i++) {
+            result[i] = node.getPlayer();
+            node = node.getNext();
+        }
+        return result;
+    }
+
     public void applyReverse() {
         if (current == null) {
             throw new IllegalStateException("no players in the game");
