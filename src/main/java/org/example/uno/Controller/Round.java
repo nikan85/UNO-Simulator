@@ -1,11 +1,13 @@
 package org.example.uno.Controller;
 
 import org.example.uno.Model.ds.CustomStack;
+import org.example.uno.Model.ds.Node;
 import org.example.uno.Model.ds.SinglyLinkedList;
 import org.example.uno.Model.entity.card.Card;
 import org.example.uno.Model.entity.card.CardType;
 import org.example.uno.Model.entity.card.Color;
 import org.example.uno.Model.entity.player.Player;
+import org.example.uno.Model.entity.player.PlayerAction;
 
 public class Round {
     private static final int HandSize = 7;
@@ -83,7 +85,6 @@ public class Round {
 
 
 
-
     public void playCard(int indx, Color chosenColor) {
         canAct();
         if(waitingDrawnDecision) {
@@ -93,7 +94,7 @@ public class Round {
     }
     private void playFromHand(int index, Color chosenColor) {
         Player player = turns.getCurrentPlayer();
-        if(index < 0 | index > player.getHandSize()) {
+        if(index < 0 | index >= player.getHandSize()) {
             throw new IllegalArgumentException("no card at index " + index);
         }
         Card card = player.getHand().get(index);
@@ -200,5 +201,44 @@ public class Round {
 
     public Card getTopCard() {
         return discardPile.peek();
+    }
+
+    public PlayerAction requestAction() {
+        canAct();
+        Player player = turns.getCurrentPlayer();
+        return player.chooseAction(getTopCard(), activeColor, pendingPenalty, waitingDrawnDecision, buildPlayable(player));
+    }
+    private boolean[] buildPlayable(Player player) {
+        boolean[] playable = new boolean[player.getHandSize()];
+        Node<Card> node = player.getHand().getHead();
+        int index = 0;
+        while (node != null) {
+            playable[index] = rules.isValidPlay(node.getData(), getTopCard(), activeColor, player.getHand(), penaltyStack);
+            node = node.getNext();
+            index++;
+        }
+        return playable;
+    }
+
+    public Card applyAction(PlayerAction action) {
+        if(action == null) {
+            throw new IllegalArgumentException("action cant be null");
+        }
+        switch (action.getType()) {
+            case PLAY_CARD:
+                if(waitingDrawnDecision) {
+                    playDraw(action.getChosenColor());
+                } else {
+                    playCard(action.getCardIndex(), action.getChosenColor());
+                }
+                return null;
+
+            case DRAW:
+                return draw();
+
+            default:
+                pass();
+                return null;
+        }
     }
 }

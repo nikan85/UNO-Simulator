@@ -3,6 +3,7 @@ package org.example.uno.Model.entity.player;
 import org.example.uno.Model.ds.SinglyLinkedList;
 import org.example.uno.Model.entity.Account;
 import org.example.uno.Model.entity.card.Card;
+import org.example.uno.Model.entity.card.Color;
 
 public abstract class Player {
     private Account account;
@@ -18,6 +19,9 @@ public abstract class Player {
         this.roundScores = new SinglyLinkedList<>();
         this.currentGameScore = 0;
     }
+
+    public abstract PlayerAction chooseAction(Card topCard, Color activeColor, int pendingPenalty, boolean waitingDrawDecision, boolean[] playeble);
+
 
     public Account getAccount() {
         return account;

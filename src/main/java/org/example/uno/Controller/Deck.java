@@ -131,4 +131,8 @@ public class Deck {
             drawQueue.enqueue(c);
         }
     }
+
+    public int remaining() {
+        return drawQueue.size();
+    }
 }
