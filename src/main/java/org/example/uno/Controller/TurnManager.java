@@ -2,6 +2,7 @@ package org.example.uno.Controller;
 
 import org.example.uno.Model.ds.DoublyCircularLinkedList;
 import org.example.uno.Model.ds.DoublyNode;
+import org.example.uno.Model.ds.DynamicArray;
 import org.example.uno.Model.entity.player.Player;
 
 public class TurnManager {
@@ -14,9 +15,11 @@ public class TurnManager {
         return instance;
     }
 
-    private final DoublyCircularLinkedList<Player> players = new DoublyCircularLinkedList<>();
+    private DoublyCircularLinkedList<Player> players = new DoublyCircularLinkedList<>();
     private DoublyNode<Player> current;
     private boolean isClockWise = true;
+
+    private DynamicArray<String> realPlayerNames = new DynamicArray<>();
 
     private int realPlayers = 0;
     private int bots = 0;
@@ -104,6 +107,19 @@ public class TurnManager {
         advanceTurn(1);
     }
 
+    public void addRealPlayerName(String name) {
+        if(name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("name cant be empty");
+        }
+
+        realPlayerNames.add(name.trim());
+    }
+    public void clearPlayers() {
+        players = new DoublyCircularLinkedList<>();
+        current = null;
+        isClockWise = true;
+    }
+
     public boolean isClockWise() {
         return isClockWise;
     }
@@ -123,5 +139,15 @@ public class TurnManager {
     }
     public void setBots(int bots) {
         this.bots = bots;
+    }
+
+    public String getRealPlayerName(int index) {
+        return realPlayerNames.get(index);
+    }
+    public int getRealPlayerNamesCount() {
+        return realPlayerNames.size();
+    }
+    public void clearRealPlayerNames() {
+        realPlayerNames = new DynamicArray<>();
     }
 }

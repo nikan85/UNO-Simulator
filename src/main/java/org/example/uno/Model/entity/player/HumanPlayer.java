@@ -10,6 +10,9 @@ public class HumanPlayer extends Player {
     public HumanPlayer(Account account) {
         super(account, account.getDisplayName());
     }
+    public HumanPlayer(String name) {
+        super(null, name);
+    }
 
     @Override
     public PlayerAction chooseAction(Card topCard, Color activeColor, int pendingPenalty, boolean waitingDrawDecision, boolean[] playable) {

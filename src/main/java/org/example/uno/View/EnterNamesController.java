@@ -30,35 +30,34 @@ public class EnterNamesController {
 
     @FXML
     void submit(ActionEvent event) throws IOException {
-        if(playerCounter < c) {
-            String name = namebar.getText().trim();
-            if(name.isEmpty()) {
-                errorLabel.setVisible(true);
-                errorLabel.setText("Player Name cant be empty!");
-            } else {
+        String name = namebar.getText().trim();
+        if(name.isEmpty()) {
+            errorLabel.setVisible(true);
+            errorLabel.setText("Player name cant be empty!");
+            return;
+        }
 
-                errorLabel.setVisible(false);
-                playerCounter++;
-                counter.setText(Integer.toString(playerCounter));
-                namebar.clear();
-                //اینحا باید اسم پلیر هارو تنظیم کنیم توی یه ارایه ای چیزی که هستن
-            }
-
-        } else {
+        tm.addRealPlayerName(name);
+        enteredCount++;
+        namebar.clear();
+        errorLabel.setVisible(false);
+        if(enteredCount == required) {
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("EndGameMode.fxml"));
             Scene scene = new Scene(fxmlLoader.load());
             Main.setScene(scene);
+        } else {
+            counter.setText(Integer.toString(enteredCount + 1));
         }
     }
 
-    private int playerCounter = 1;
-    private int c;
-    TurnManager tm = TurnManager.getInstance();
+    private int enteredCount = 0;
+    private int required;
+    private final TurnManager tm = TurnManager.getInstance();
 
     @FXML
     public void initialize() {
         errorLabel.setVisible(false);
-        c = tm.getRealPlayers() - 1;
-        counter.setText(Integer.toString(playerCounter));
+        required = tm.getRealPlayers() - 1;
+        counter.setText(Integer.toString(enteredCount + 1));
     }
 }

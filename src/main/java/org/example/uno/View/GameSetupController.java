@@ -66,6 +66,8 @@ public class GameSetupController {
     @FXML
     void submit(ActionEvent event) throws IOException {
         if(playerCount == 1) {
+            tm.clearPlayers();
+            tm.clearRealPlayerNames();
             tm.setRealPlayers(playerCount);
             tm.setBots(botCount);
 

@@ -74,8 +74,11 @@ public class EndGameModeController {
     }
 
     @FXML
-    void submit(ActionEvent event) {
+    void submit(ActionEvent event) throws IOException {
 
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameBoard.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        Main.setScene(scene);
     }
 
     @FXML
