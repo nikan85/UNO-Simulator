@@ -17,6 +17,7 @@ public class Round {
     private final DiscardPile discardPile = new DiscardPile();
     private final CustomStack<Integer> penaltyStack = new CustomStack<>();
     private final Deck deck;
+    private final DrawMachine drawMachine;
 
     private Color activeColor = Color.NONE;
     private int pendingPenalty = 0;
@@ -26,11 +27,19 @@ public class Round {
     private boolean waitingDrawnDecision = false;
 
     public Round(TurnManager turns) {
-        if(turns == null || turns.getPlayersCount() < 2) {
+        this(turns, new DrawMachine());
+    }
+
+    public Round(TurnManager turns, DrawMachine drawMachine) {
+        if (turns == null || turns.getPlayersCount() < 2) {
             throw new IllegalArgumentException("a round need at least 2 players");
+        }
+        if (drawMachine == null) {
+            throw new IllegalArgumentException("drawMachine cant be null");
         }
         this.turns = turns;
         this.deck = new Deck(discardPile);
+        this.drawMachine = drawMachine;
     }
 
 
@@ -190,6 +199,24 @@ public class Round {
         return stack.pop() + sumPenalty(stack);
     }
 
+    public int useDrawMachine() {
+        canAct();
+        if(waitingDrawnDecision) {
+            throw new IllegalStateException("you already drew, play or pass");
+        }
+        if(penaltyStack.isEmpty()) {
+            throw new IllegalStateException("draw machine is only for a pending penalty");
+        }
+        int lastCardValue = penaltyStack.peek();
+        sumPenalty(penaltyStack);
+        pendingPenalty = 0;
+
+        int cards = drawMachine.roll(lastCardValue);
+        deck.dealingCard(turns.getCurrentPlayer(), cards);
+        turns.nextTurn();
+        return cards;
+    }
+
     public void pass() {
         canAct();
         if(!waitingDrawnDecision) {
@@ -232,13 +259,16 @@ public class Round {
                     playCard(action.getCardIndex(), action.getChosenColor());
                 }
                 return null;
-
             case DRAW:
                 return draw();
-
-            default:
+            case PASS:
                 pass();
                 return null;
+            case USE_MACHINE:
+                useDrawMachine();
+                return null;
+            default:
+                throw new IllegalArgumentException("unknown action type");
         }
     }
 }

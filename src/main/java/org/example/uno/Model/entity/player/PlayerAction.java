@@ -5,7 +5,7 @@ import org.example.uno.Model.entity.card.Color;
 public class PlayerAction {
 
     public enum ActionType {
-        PLAY_CARD, DRAW, PASS
+        PLAY_CARD, DRAW, PASS, USE_MACHINE
     }
 
     private final ActionType type;
@@ -26,6 +26,9 @@ public class PlayerAction {
     }
     public static PlayerAction pass() {
         return new PlayerAction(ActionType.PASS, -1, Color.NONE);
+    }
+    public static PlayerAction useMachine() {
+        return new PlayerAction(ActionType.USE_MACHINE, -1, Color.NONE);
     }
 
     public ActionType getType() {
