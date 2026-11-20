@@ -65,19 +65,16 @@ public class GameSetupController {
 
     @FXML
     void submit(ActionEvent event) throws IOException {
-        if(playerCount == 1) {
-            tm.clearPlayers();
-            tm.clearRealPlayerNames();
-            tm.setRealPlayers(playerCount);
-            tm.setBots(botCount);
+        tm.clearPlayers();
+        tm.clearRealPlayerNames();
+        tm.setRealPlayers(playerCount);
+        tm.setBots(botCount);
 
+        if(playerCount == 1) {
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("EndGameMode.fxml"));
             Scene scene = new Scene(fxmlLoader.load());
             Main.setScene(scene);
         } else {
-
-            tm.setRealPlayers(playerCount);
-            tm.setBots(botCount);
 
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("EnterNames.fxml"));
             Scene scene = new Scene(fxmlLoader.load());

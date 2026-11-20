@@ -4,10 +4,11 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.shape.Ellipse?>
+<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="178.0" prefWidth="119.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.CardController">
+<AnchorPane fx:id="rootPane" prefHeight="178.0" prefWidth="119.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.CardController">
    <children>
       <AnchorPane fx:id="numberPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
@@ -49,22 +50,110 @@
             </ImageView>
          </children>
       </AnchorPane>
-      <AnchorPane fx:id="numberPane1" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;">
+      <AnchorPane fx:id="skipPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
-            <Text fx:id="topNumber1" fill="WHITE" layoutX="9.0" layoutY="29.0" stroke="BLACK" strokeType="OUTSIDE" text="3">
-               <font>
-                  <Font name="System Bold" size="25.0" />
-               </font>
-            </Text>
-            <Text fx:id="downNumber1" fill="WHITE" layoutX="96.0" layoutY="168.0" stroke="BLACK" strokeType="OUTSIDE" text="3">
-               <font>
-                  <Font name="System Bold" size="25.0" />
-               </font>
-            </Text>
             <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
-            <Text fx:id="midNumber1" fill="WHITE" layoutX="42.0" layoutY="110.0" stroke="BLACK" strokeType="OUTSIDE" strokeWidth="3.0" text="3">
+            <ImageView fitHeight="81.0" fitWidth="86.0" layoutX="20.0" layoutY="44.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+               <image>
+                  <Image url="@images/Skip.png" />
+               </image>
+            </ImageView>
+            <ImageView fitHeight="26.0" fitWidth="29.0" layoutX="6.0" layoutY="5.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+               <image>
+                  <Image url="@images/Skip.png" />
+               </image>
+            </ImageView>
+            <ImageView fitHeight="26.0" fitWidth="29.0" layoutX="87.0" layoutY="147.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+               <image>
+                  <Image url="@images/Skip.png" />
+               </image>
+            </ImageView>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="wildFourPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: black; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
+         <children>
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Text layoutX="8.0" layoutY="24.0" stroke="WHITE" strokeType="OUTSIDE" strokeWidth="2.0" text="+4">
                <font>
-                  <Font name="System Bold" size="66.0" />
+                  <Font name="System Bold" size="22.0" />
+               </font>
+            </Text>
+            <Text layoutX="80.0" layoutY="168.0" stroke="WHITE" strokeType="OUTSIDE" strokeWidth="2.0" text="+4">
+               <font>
+                  <Font name="System Bold" size="22.0" />
+               </font>
+            </Text>
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#e3c71d" height="38.0" layoutX="68.0" layoutY="46.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#65a01c" height="38.0" layoutX="21.0" layoutY="87.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="DODGERBLUE" height="38.0" layoutX="35.0" layoutY="61.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#ac151e" height="38.0" layoutX="55.0" layoutY="72.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="wildPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: black; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
+         <children>
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#efce13" height="38.0" layoutX="48.0" layoutY="44.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#65a01c" height="38.0" layoutX="40.0" layoutY="89.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="DODGERBLUE" height="38.0" layoutX="20.0" layoutY="69.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#ac151e" height="38.0" layoutX="67.0" layoutY="63.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
+            <Text fill="#efce13" layoutX="8.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="W">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="DODGERBLUE" layoutX="26.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="I">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="#65a01c" layoutX="32.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="L">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="#ac151e" layoutX="42.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="D">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="#efce13" layoutX="66.0" layoutY="169.0" strokeType="OUTSIDE" strokeWidth="0.0" text="W">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="DODGERBLUE" layoutX="84.0" layoutY="169.0" strokeType="OUTSIDE" strokeWidth="0.0" text="I">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="#65a01c" layoutX="90.0" layoutY="169.0" strokeType="OUTSIDE" strokeWidth="0.0" text="L">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+            <Text fill="#ac151e" layoutX="100.0" layoutY="169.0" strokeType="OUTSIDE" strokeWidth="0.0" text="D">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+            </Text>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="wildTwoPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
+         <children>
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Text fill="WHITE" layoutX="7.0" layoutY="26.0" stroke="BLACK" strokeType="OUTSIDE" text="+2">
+               <font>
+                  <Font name="System Bold" size="22.0" />
+               </font>
+            </Text>
+            <Text fill="WHITE" layoutX="27.0" layoutY="98.0" stroke="BLACK" strokeType="OUTSIDE" strokeWidth="2.0" text="+2">
+               <font>
+                  <Font name="System Bold" size="48.0" />
+               </font>
+            </Text>
+            <Text fill="WHITE" layoutX="83.0" layoutY="167.0" stroke="BLACK" strokeType="OUTSIDE" text="+2">
+               <font>
+                  <Font name="System Bold" size="22.0" />
                </font>
             </Text>
          </children>

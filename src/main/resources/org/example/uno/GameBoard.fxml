@@ -16,9 +16,16 @@
          </image>
       </ImageView>
       <Pane fx:id="playersPane" mouseTransparent="true" prefHeight="690.0" prefWidth="1228.0" />
-      <Button fx:id="drawButton" layoutX="65" layoutY="75" onAction="#drawCard" prefHeight="115" prefWidth="280" style="-fx-background-color: transparent;" />
-
-      <Button fx:id="passButton" layoutX="1030" layoutY="540" managed="false" onAction="#passTurn" prefHeight="55" prefWidth="130" text="PASS" visible="false" />
+      <ImageView fx:id="drawButton" fitHeight="119.0" fitWidth="311.0" layoutX="32.0" layoutY="12.0" onMouseClicked="#drawCard" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@images/DrawPile.png" />
+         </image>
+      </ImageView>
+      <ImageView fx:id="passButton" fitHeight="75.0" fitWidth="224.0" layoutX="8.0" layoutY="560.0" onMouseClicked="#passTurn" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@images/PassButton.png" />
+         </image>
+      </ImageView>
       <Button layoutX="1071.0" layoutY="23.0" mnemonicParsing="false" onAction="#pause" prefHeight="59.0" prefWidth="56.0" style="-fx-background-color: transparent;">
          <cursor>
             <Cursor fx:constant="HAND" />

@@ -9,9 +9,26 @@ import org.example.uno.Model.entity.card.Card;
 import org.example.uno.Model.entity.card.Color;
 
 public class CardController {
+    @FXML
+    private AnchorPane rootPane;
 
     @FXML
-    private AnchorPane colorPane;
+    private AnchorPane numberPane;
+
+    @FXML
+    private AnchorPane reversePane;
+
+    @FXML
+    private AnchorPane skipPane;
+
+    @FXML
+    private AnchorPane wildFourPane;
+
+    @FXML
+    private AnchorPane wildPane;
+
+    @FXML
+    private AnchorPane wildTwoPane;
 
     @FXML
     private Text downNumber;
@@ -29,11 +46,34 @@ public class CardController {
     }
 
     public void setCardData(Card card) {
-        String color = getCardColor(card);
-        colorPane.setStyle(getCardColor(card));
-        topNumber.setText(Integer.toString(card.getValue()));
-        downNumber.setText(Integer.toString(card.getValue()));
-        midNumber.setText(Integer.toString(card.getValue()));
+        switch (card.getType()) {
+            case NUMBER:
+                numberPane.setStyle(getCardColor(card));
+                showPane(numberPane);
+                topNumber.setText(Integer.toString(card.getValue()));
+                downNumber.setText(Integer.toString(card.getValue()));
+                midNumber.setText(Integer.toString(card.getValue()));
+                break;
+            case REVERSE:
+                reversePane.setStyle(getCardColor(card));
+                showPane(reversePane);
+                break;
+            case SKIP:
+                skipPane.setStyle(getCardColor(card));
+                showPane(skipPane);
+                break;
+            case WILD:
+                showPane(wildPane);
+                break;
+            case WILD_DRAW_FOUR:
+                showPane(wildFourPane);
+                break;
+            case DRAW_TWO:
+                wildTwoPane.setStyle(getCardColor(card));
+                showPane(wildTwoPane);
+                break;
+        }
+
         addHoverEffect();
     }
     private String getCardColor(Card card) {
@@ -51,32 +91,52 @@ public class CardController {
     }
     private void addHoverEffect() {
 
-        colorPane.setOnMouseEntered(e -> {
+        rootPane.setOnMouseEntered(e -> {
 
             TranslateTransition animation =
                     new TranslateTransition(
-                            Duration.millis(150), colorPane
+                            Duration.millis(150), rootPane
                     );
 
             animation.setToY(-30);
             animation.play();
         });
 
-        colorPane.setOnMouseExited(e -> {
+        rootPane.setOnMouseExited(e -> {
 
             TranslateTransition animation =
                     new TranslateTransition(
-                            Duration.millis(150), colorPane
+                            Duration.millis(150), rootPane
                     );
 
             animation.setToY(0);
             animation.play();
         });
 
-        colorPane.setOnMouseClicked(e -> {
+        rootPane.setOnMouseClicked(e -> {
             if(onCardClicked != null) {
                 onCardClicked.run();
             }
         });
+    }
+
+    private void hideAllPanes() {
+        numberPane.setVisible(false);
+        reversePane.setVisible(false);
+        skipPane.setVisible(false);
+        wildFourPane.setVisible(false);
+        wildPane.setVisible(false);
+        wildTwoPane.setVisible(false);
+
+        numberPane.setManaged(false);
+        reversePane.setManaged(false);
+        skipPane.setManaged(false);
+        wildFourPane.setManaged(false);
+        wildPane.setManaged(false);
+        wildTwoPane.setManaged(false);
+    }
+    private void showPane(AnchorPane pane) {
+        pane.setManaged(true);
+        pane.setVisible(true);
     }
 }

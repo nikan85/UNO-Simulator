@@ -11,6 +11,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -43,13 +45,11 @@ public class GameBoardController {
     private AnchorPane exitMenu;
 
     @FXML
-    private Button drawButton;
-
-    @FXML
-    private Button passButton;
-
-    @FXML
     private Pane topCardPane;
+    @FXML
+    private ImageView passButton;
+    @FXML
+    private ImageView drawButton;
 
     @FXML
     void contiue(ActionEvent event) {
@@ -69,7 +69,7 @@ public class GameBoardController {
     }
 
     @FXML
-    void passTurn(ActionEvent event) {
+    void passTurn(MouseEvent event) {
         Player cur = tm.getCurrentPlayer();
         if(!(cur instanceof HumanPlayer)) return;
 
@@ -81,7 +81,7 @@ public class GameBoardController {
     }
 
     @FXML
-    void drawCard(ActionEvent event) {
+    void drawCard(MouseEvent event) {
         Player cur = tm.getCurrentPlayer();
         if(!(cur instanceof HumanPlayer)) return;
 
@@ -204,8 +204,10 @@ public class GameBoardController {
         showTopCard();
 
         boolean waiting = round.isWaitingDrawnDecision();
-        passButton.setVisible(waiting);
-        passButton.setManaged(waiting);
+        boolean humanTurn = tm.getCurrentPlayer() instanceof HumanPlayer;
+        boolean showPass = waiting && humanTurn;
+        passButton.setVisible(showPass);
+        passButton.setManaged(showPass);
         drawButton.setDisable(waiting);
     }
 
