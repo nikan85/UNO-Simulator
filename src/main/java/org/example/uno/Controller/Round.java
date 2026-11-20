@@ -301,6 +301,10 @@ public class Round {
         return buildPlayable(player)[index];
     }
 
+    public boolean hasPendingPenalty() {
+        return !penaltyStack.isEmpty();
+    }
+
     public Color getActiveColor() {
         return activeColor;
     }

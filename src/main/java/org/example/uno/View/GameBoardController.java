@@ -9,13 +9,11 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.util.Duration;
 import org.example.uno.Controller.CurrentAccount;
@@ -54,7 +52,16 @@ public class GameBoardController {
     private ImageView drawButton;
 
     @FXML
+    private ImageView drawMachine;
+
+    @FXML
     private Label activeColorLabel;
+
+    @FXML
+    private ImageView clockwise;
+
+    @FXML
+    private ImageView unclockwise;
 
     @FXML
     void contiue(ActionEvent event) {
@@ -94,6 +101,19 @@ public class GameBoardController {
 
         HumanPlayer human = (HumanPlayer) cur;
         human.setNextAction(PlayerAction.draw());
+        executeHumanAction();
+    }
+
+    @FXML
+    void useDrawMachine(MouseEvent event) {
+        Player current = tm.getCurrentPlayer();
+
+        if(!(current instanceof HumanPlayer)) return;
+        if(!round.hasPendingPenalty()) return;
+
+        HumanPlayer human = (HumanPlayer) current;
+        human.setNextAction(PlayerAction.useMachine());
+
         executeHumanAction();
     }
 
@@ -220,9 +240,17 @@ public class GameBoardController {
         boolean waiting = round.isWaitingDrawnDecision();
         boolean humanTurn = tm.getCurrentPlayer() instanceof HumanPlayer;
         boolean showPass = waiting && humanTurn;
+        boolean showMachine = humanTurn && round.hasPendingPenalty();
+        boolean isClockWise = tm.isClockWise();
         passButton.setVisible(showPass);
         passButton.setManaged(showPass);
         drawButton.setDisable(waiting);
+        drawMachine.setVisible(showMachine);
+        drawMachine.setManaged(showMachine);
+        clockwise.setVisible(isClockWise);
+        unclockwise.setVisible(!isClockWise);
+        clockwise.setManaged(isClockWise);
+        unclockwise.setManaged(!isClockWise);
     }
 
     private void startTurn() throws IOException {
