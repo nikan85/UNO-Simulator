@@ -9,6 +9,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
 <AnchorPane prefHeight="690.0" prefWidth="1228.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.GameBoardController">
    <children>
@@ -78,6 +79,35 @@
                <cursor>
                   <Cursor fx:constant="HAND" />
                </cursor></Button>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="winnerPane" prefHeight="690.0" prefWidth="1228.0" visible="false">
+         <children>
+            <ImageView fitHeight="690.0" fitWidth="1228.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@images/GameBoard.png" />
+               </image>
+            </ImageView>
+            <ImageView fitHeight="644.0" fitWidth="910.0" layoutX="172.0" layoutY="43.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@images/Winner.png" />
+               </image>
+            </ImageView>
+            <Text fx:id="winnerNameLabel" fill="WHITE" layoutX="406.0" layoutY="385.0" stroke="BLACK" strokeLineCap="ROUND" strokeType="OUTSIDE" strokeWidth="3.0" text="Nikan" textAlignment="CENTER" wrappingWidth="430.6700134277344">
+               <font>
+                  <Font name="System Bold" size="60.0" />
+               </font>
+            </Text>
+            <Text fx:id="winnerScoreLabel" fill="WHITE" layoutX="649.0" layoutY="452.0" stroke="BLACK" strokeType="OUTSIDE" strokeWidth="2.0" text="500" textAlignment="CENTER" wrappingWidth="159.45247650146484">
+               <font>
+                  <Font name="System Bold" size="30.0" />
+               </font>
+            </Text>
+            <Button layoutX="468.0" layoutY="515.0" mnemonicParsing="false" onAction="#backMenu" prefHeight="89.0" prefWidth="314.0" style="-fx-background-color: transparent;">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+            </Button>
          </children>
       </AnchorPane>
    </children>

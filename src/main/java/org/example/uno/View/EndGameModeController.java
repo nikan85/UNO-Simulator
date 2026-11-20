@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.Circle;
+import org.example.uno.Controller.GameSetting;
 import org.example.uno.Main;
 
 import java.io.IOException;
@@ -48,33 +49,40 @@ public class EndGameModeController {
     @FXML
     void addScore(ActionEvent event) {
         if(!isActiveRound) {
-            if(scoreCount < 1000) {
-                scoreCount += 500;
-                if(scoreCount == 0) {
-                    scoreLabel.setText("100");
-                } else {
-                    scoreLabel.setText(Integer.toString(scoreCount));
-                }
+            if(scoreCount < 500) {
+                scoreCount = 500;
+            } else if(scoreCount < 1000) {
+                scoreCount = 1000;
             }
+
+            scoreLabel.setText(Integer.toString(scoreCount));
         }
     }
 
     @FXML
     void minScore(ActionEvent event) {
-        if(!isActiveRound) {
-            if(scoreCount > 0) {
-                scoreCount -= 500;
-                if(scoreCount == 0) {
-                    scoreLabel.setText("100");
-                } else {
-                    scoreLabel.setText(Integer.toString(scoreCount));
-                }
+        if (!isActiveRound) {
+            if (scoreCount > 500) {
+                scoreCount = 500;
+            } else if (scoreCount > 100) {
+                scoreCount = 100;
             }
+
+            scoreLabel.setText(Integer.toString(scoreCount));
         }
     }
 
     @FXML
     void submit(ActionEvent event) throws IOException {
+        int limit;
+        if(isActiveRound) {
+            limit = roundCount;
+        } else {
+            limit = scoreCount;
+        }
+        System.out.println("Mode: " + isActiveRound);
+        System.out.println("Limit: " + (isActiveRound ? roundCount : scoreCount));
+        GameSetting.setSettings(isActiveRound, limit);
 
         FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameBoard.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
@@ -106,13 +114,14 @@ public class EndGameModeController {
         }
     }
 
-    private boolean isActiveRound = false;
-    private int scoreCount = 0;
+    private boolean isActiveRound = true;
+    private int scoreCount = 100;
     private int roundCount = 1;
 
     @FXML
     public void initialize() {
-        activeRound.setOpacity(0);
+        activeRound.setOpacity(1);
+        activeScore.setOpacity(0);
         scoreLabel.setText("100");
         roundLabel.setText(Integer.toString(roundCount));
     }

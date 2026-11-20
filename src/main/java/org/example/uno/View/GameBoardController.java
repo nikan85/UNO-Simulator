@@ -15,11 +15,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.text.Text;
 import javafx.util.Duration;
-import org.example.uno.Controller.CurrentAccount;
-import org.example.uno.Controller.Round;
-import org.example.uno.Controller.ScoreManager;
-import org.example.uno.Controller.TurnManager;
+import org.example.uno.Controller.*;
 import org.example.uno.Main;
 import org.example.uno.Model.entity.card.Card;
 
@@ -62,6 +60,22 @@ public class GameBoardController {
 
     @FXML
     private ImageView unclockwise;
+
+    @FXML
+    private Text winnerNameLabel;
+
+    @FXML
+    private AnchorPane winnerPane;
+
+    @FXML
+    private Text winnerScoreLabel;
+
+    @FXML
+    void backMenu(ActionEvent event) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("mainMenu.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        Main.setScene(scene);
+    }
 
     @FXML
     void contiue(ActionEvent event) {
@@ -123,6 +137,7 @@ public class GameBoardController {
     private final ScoreManager scoreManager = new ScoreManager();
     private boolean recorded = false;
     private int roundPoints = 0;
+    private Game game;
 
     @FXML
     public void initialize() throws IOException {
@@ -183,9 +198,10 @@ public class GameBoardController {
     private void setupGame() {
         tm.clearPlayers();
         creatPlayers();
+        game = new Game(tm, scoreManager, GameSetting.isRoundMode(), GameSetting.getLimit());
 
-        round = new Round(tm);
-        round.start();
+        game.startGame();
+        round = game.getCurrentRound();
     }
 
     private void showPlayers() {
@@ -354,20 +370,39 @@ public class GameBoardController {
         }
     }
     private void showWinner() {
+        game.finishRound();
+        if(game.isFinished()) {
+            showWinnerPane();
+        } else {
+            PauseTransition delay = new PauseTransition(Duration.seconds(1.5));
 
-        Player winner = round.getWinner();
+            delay.setOnFinished(event -> {
+                try {
+                    game.startNextRound();
 
-        if(!recorded) {
-            roundPoints = scoreManager.scoreRound(tm.getPlayersFromCurrent(), winner);
-            recorded = true;
+                    round = game.getCurrentRound();
+
+                    refreshBoard();
+                    startTurn();
+
+                } catch (Exception e) {
+                    showError(e.getMessage());
+                }
+            });
+
+            delay.play();
         }
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Round Finished");
-        alert.setHeaderText(winner.getName() + " Won!");
-        alert.setContentText(winner.getName() + " earned " + roundPoints + " points.");
-        alert.show();
     }
+    private void showWinnerPane() {
+        Player winner = game.getGameWinner();
+
+        winnerNameLabel.setText(winner.getName());
+        winnerScoreLabel.setText(Integer.toString(winner.getCurrentGameScore()));
+
+        winnerPane.setVisible(true);
+        winnerPane.setManaged(true);
+    }
+
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Invalid Action");
