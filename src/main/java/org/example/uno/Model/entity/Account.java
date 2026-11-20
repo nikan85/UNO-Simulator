@@ -17,6 +17,19 @@ public class Account {
         this.wins = 0;
     }
 
+    public void addScore(int points) {
+        if(points < 0) {
+            throw new IllegalArgumentException("points cant be negative");
+        }
+        totalScore += points;
+    }
+    public void increaseGamesPlayed() {
+        gamesPlayed++;
+    }
+    public void increaseWins() {
+        wins++;
+    }
+
     public String getUsername() {
         return username;
     }

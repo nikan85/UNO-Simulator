@@ -300,4 +300,8 @@ public class Round {
         }
         return buildPlayable(player)[index];
     }
+
+    public Color getActiveColor() {
+        return activeColor;
+    }
 }

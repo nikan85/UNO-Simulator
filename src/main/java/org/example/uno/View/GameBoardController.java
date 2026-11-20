@@ -1,6 +1,7 @@
 package org.example.uno.View;
 
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -19,6 +20,7 @@ import javafx.scene.layout.Pane;
 import javafx.util.Duration;
 import org.example.uno.Controller.CurrentAccount;
 import org.example.uno.Controller.Round;
+import org.example.uno.Controller.ScoreManager;
 import org.example.uno.Controller.TurnManager;
 import org.example.uno.Main;
 import org.example.uno.Model.entity.card.Card;
@@ -50,6 +52,9 @@ public class GameBoardController {
     private ImageView passButton;
     @FXML
     private ImageView drawButton;
+
+    @FXML
+    private Label activeColorLabel;
 
     @FXML
     void contiue(ActionEvent event) {
@@ -93,15 +98,23 @@ public class GameBoardController {
     }
 
 
-
     private Round round;
     private final TurnManager tm = TurnManager.getInstance();
+    private final ScoreManager scoreManager = new ScoreManager();
+    private boolean recorded = false;
+    private int roundPoints = 0;
 
     @FXML
     public void initialize() throws IOException {
         setupGame();
         refreshBoard();
-        startTurn();
+        Platform.runLater(() -> {
+            try {
+                startTurn();
+            } catch (IOException e) {
+                showError(e.getMessage());
+            }
+        });
     }
     private void showMyHand() throws IOException {
         myHandPane.getChildren().clear();
@@ -202,6 +215,7 @@ public class GameBoardController {
         showMyHand();
         showPlayers();
         showTopCard();
+        updateActiveColorLabel();
 
         boolean waiting = round.isWaitingDrawnDecision();
         boolean humanTurn = tm.getCurrentPlayer() instanceof HumanPlayer;
@@ -315,11 +329,16 @@ public class GameBoardController {
 
         Player winner = round.getWinner();
 
+        if(!recorded) {
+            roundPoints = scoreManager.scoreRound(tm.getPlayersFromCurrent(), winner);
+            recorded = true;
+        }
+
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Round Finished");
         alert.setHeaderText(winner.getName() + " Won!");
-        alert.setContentText("The round has finished.");
-        alert.showAndWait();
+        alert.setContentText(winner.getName() + " earned " + roundPoints + " points.");
+        alert.show();
     }
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -345,5 +364,26 @@ public class GameBoardController {
         return dialog.showAndWait()
                 .map(Color::valueOf)
                 .orElse(null);
+    }
+
+    private void updateActiveColorLabel() {
+        Color color = round.getActiveColor();
+
+        switch (color) {
+            case RED:
+                activeColorLabel.setStyle("-fx-background-color: #b00404; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                break;
+            case YELLOW:
+                activeColorLabel.setStyle("-fx-background-color: #fedc00; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                break;
+            case GREEN:
+                activeColorLabel.setStyle("-fx-background-color: #039614; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                break;
+            case BLUE:
+                activeColorLabel.setStyle("-fx-background-color: #002fba; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                break;
+            default:
+                activeColorLabel.setStyle("-fx-background-color: transparent; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+        }
     }
 }
