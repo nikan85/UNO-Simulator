@@ -22,6 +22,12 @@ public class CardController {
     @FXML
     private Text topNumber;
 
+    private Runnable onCardClicked;
+
+    public void setOnCardClicked(Runnable action) {
+        this.onCardClicked = action;
+    }
+
     public void setCardData(Card card) {
         String color = getCardColor(card);
         colorPane.setStyle(getCardColor(card));
@@ -65,6 +71,12 @@ public class CardController {
 
             animation.setToY(0);
             animation.play();
+        });
+
+        colorPane.setOnMouseClicked(e -> {
+            if(onCardClicked != null) {
+                onCardClicked.run();
+            }
         });
     }
 }

@@ -271,4 +271,33 @@ public class Round {
                 throw new IllegalArgumentException("unknown action type");
         }
     }
+
+    public boolean isFinished() {
+        return finished;
+    }
+
+    public Player getWinner() {
+        return winner;
+    }
+
+    public boolean isWaitingDrawnDecision() {
+        return waitingDrawnDecision;
+    }
+
+    public boolean isWaitingInitialColor() {
+        return waitingInitialColor;
+    }
+
+    public boolean isCardPlayable(int index) {
+        Player player = turns.getCurrentPlayer();
+
+        if(index < 0 || index >= player.getHandSize()) {
+            return false;
+        }
+
+        if(waitingDrawnDecision && index != player.getHandSize() -1) {
+            return false;
+        }
+        return buildPlayable(player)[index];
+    }
 }

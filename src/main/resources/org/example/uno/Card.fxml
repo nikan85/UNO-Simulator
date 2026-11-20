@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.shape.Ellipse?>
 <?import javafx.scene.text.Font?>
@@ -7,7 +9,7 @@
 
 <AnchorPane prefHeight="178.0" prefWidth="119.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.CardController">
    <children>
-      <AnchorPane fx:id="colorPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;">
+      <AnchorPane fx:id="numberPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
             <Text fx:id="topNumber" fill="WHITE" layoutX="9.0" layoutY="29.0" stroke="BLACK" strokeType="OUTSIDE" text="3">
                <font>
@@ -21,6 +23,46 @@
             </Text>
             <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <Text fx:id="midNumber" fill="WHITE" layoutX="42.0" layoutY="110.0" stroke="BLACK" strokeType="OUTSIDE" strokeWidth="3.0" text="3">
+               <font>
+                  <Font name="System Bold" size="66.0" />
+               </font>
+            </Text>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="reversePane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
+         <children>
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <ImageView fitHeight="24.0" fitWidth="29.0" layoutX="6.0" layoutY="8.0" pickOnBounds="true" preserveRatio="true" rotate="45.0">
+               <image>
+                  <Image url="@images/Reverse.png" />
+               </image>
+            </ImageView>
+            <ImageView fitHeight="85.0" fitWidth="86.0" layoutX="18.0" layoutY="42.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+               <image>
+                  <Image url="@images/Reverse.png" />
+               </image>
+            </ImageView>
+            <ImageView fitHeight="24.0" fitWidth="29.0" layoutX="89.0" layoutY="147.0" pickOnBounds="true" preserveRatio="true" rotate="45.0">
+               <image>
+                  <Image url="@images/Reverse.png" />
+               </image>
+            </ImageView>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="numberPane1" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;">
+         <children>
+            <Text fx:id="topNumber1" fill="WHITE" layoutX="9.0" layoutY="29.0" stroke="BLACK" strokeType="OUTSIDE" text="3">
+               <font>
+                  <Font name="System Bold" size="25.0" />
+               </font>
+            </Text>
+            <Text fx:id="downNumber1" fill="WHITE" layoutX="96.0" layoutY="168.0" stroke="BLACK" strokeType="OUTSIDE" text="3">
+               <font>
+                  <Font name="System Bold" size="25.0" />
+               </font>
+            </Text>
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Text fx:id="midNumber1" fill="WHITE" layoutX="42.0" layoutY="110.0" stroke="BLACK" strokeType="OUTSIDE" strokeWidth="3.0" text="3">
                <font>
                   <Font name="System Bold" size="66.0" />
                </font>

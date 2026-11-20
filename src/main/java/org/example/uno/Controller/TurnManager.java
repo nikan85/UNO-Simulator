@@ -86,7 +86,12 @@ public class TurnManager {
         DoublyNode<Player> node = current;
         for(int i=0; i<result.length; i++) {
             result[i] = node.getPlayer();
-            node = node.getNext();
+
+            if(isClockWise) {
+                node = node.getNext();
+            } else {
+                node = node.getPrev();
+            }
         }
         return result;
     }

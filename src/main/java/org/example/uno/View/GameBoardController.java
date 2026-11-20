@@ -1,23 +1,35 @@
 package org.example.uno.View;
 
+import javafx.animation.PauseTransition;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.util.Duration;
 import org.example.uno.Controller.CurrentAccount;
 import org.example.uno.Controller.Round;
 import org.example.uno.Controller.TurnManager;
 import org.example.uno.Main;
 import org.example.uno.Model.entity.card.Card;
 
+import org.example.uno.Model.entity.card.CardType;
+import org.example.uno.Model.entity.card.Color;
 import org.example.uno.Model.entity.player.BotPlayer;
 import org.example.uno.Model.entity.player.HumanPlayer;
 import org.example.uno.Model.entity.player.Player;
+import org.example.uno.Model.entity.player.PlayerAction;
 
 import java.io.IOException;
+import java.util.List;
 
 public class GameBoardController {
 
@@ -27,30 +39,92 @@ public class GameBoardController {
     @FXML
     private Pane playersPane;
 
+    @FXML
+    private AnchorPane exitMenu;
+
+    @FXML
+    private Button drawButton;
+
+    @FXML
+    private Button passButton;
+
+    @FXML
+    private Pane topCardPane;
+
+    @FXML
+    void contiue(ActionEvent event) {
+        exitMenu.setVisible(false);
+    }
+
+    @FXML
+    void exit(ActionEvent event) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameSetup.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        Main.setScene(scene);
+    }
+
+    @FXML
+    void pause(ActionEvent event) {
+        exitMenu.setVisible(true);
+    }
+
+    @FXML
+    void passTurn(ActionEvent event) {
+        Player cur = tm.getCurrentPlayer();
+        if(!(cur instanceof HumanPlayer)) return;
+
+        if(round.isWaitingDrawnDecision()) return;
+
+        HumanPlayer human = (HumanPlayer) cur;
+        human.setNextAction(PlayerAction.pass());
+        executeHumanAction();
+    }
+
+    @FXML
+    void drawCard(ActionEvent event) {
+        Player cur = tm.getCurrentPlayer();
+        if(!(cur instanceof HumanPlayer)) return;
+
+        if(round.isWaitingDrawnDecision()) return;
+
+        HumanPlayer human = (HumanPlayer) cur;
+        human.setNextAction(PlayerAction.draw());
+        executeHumanAction();
+    }
+
+
+
     private Round round;
     private final TurnManager tm = TurnManager.getInstance();
-    private Player myPlayer;
-    private Player[] gamePlayers;
-
 
     @FXML
     public void initialize() throws IOException {
         setupGame();
-        showMyHand();
-        showPlayers();
+        refreshBoard();
+        startTurn();
     }
     private void showMyHand() throws IOException {
         myHandPane.getChildren().clear();
 
+        Player current = tm.getCurrentPlayer();
+
+        if(!(current instanceof HumanPlayer)) {
+            myHandPane.setVisible(false);
+            return;
+        }
+        myHandPane.setVisible(true);
+
         int x = 0;
-        for(int i=0; i<myPlayer.getHandSize(); i++) {
-            Card card = myPlayer.getHand().get(i);
+        for(int i=0; i<current.getHandSize(); i++) {
+            final int cardIndex = i;
+            Card card = current.getHand().get(i);
 
             FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("Card.fxml"));
             Node node = fxmlLoader.load();
 
             CardController controller = fxmlLoader.getController();
             controller.setCardData(card);
+            controller.setOnCardClicked(() -> handleCardClick(cardIndex));
 
             myHandPane.getChildren().add(node);
             node.setTranslateX(x);
@@ -74,9 +148,8 @@ public class GameBoardController {
     }
 
     private void setupGame() {
+        tm.clearPlayers();
         creatPlayers();
-        gamePlayers = tm.getPlayersFromCurrent();
-        myPlayer = gamePlayers[0];
 
         round = new Round(tm);
         round.start();
@@ -85,26 +158,22 @@ public class GameBoardController {
     private void showPlayers() {
         playersPane.getChildren().clear();
 
-        int totalPlayers = gamePlayers.length;
+        Player[] players = tm.getPlayersFromCurrent();
+        int totalPlayers = players.length;
 
         double centerX = 614;
         double centerY = 290;
 
         double radiusX = 400;
-        double radiusY = 170;
+        double radiusY = 130;
 
         double anglePart = 360.0 / totalPlayers;
         double myAngle = 90;
 
         for(int i=0; i< totalPlayers; i++) {
-            Player player = gamePlayers[i];
+            Player player = players[i];
 
-            double angle;
-            if(i == 0) {
-                angle = myAngle;
-            } else {
-                angle = myAngle + i * anglePart;
-            }
+            double angle = 90 + i * anglePart;
             double radian = Math.toRadians(angle);
 
             double x = centerX + radiusX * Math.cos(radian);
@@ -129,4 +198,150 @@ public class GameBoardController {
         }
     }
 
+    private void refreshBoard() throws IOException {
+        showMyHand();
+        showPlayers();
+        showTopCard();
+
+        boolean waiting = round.isWaitingDrawnDecision();
+        passButton.setVisible(waiting);
+        passButton.setManaged(waiting);
+        drawButton.setDisable(waiting);
+    }
+
+    private void startTurn() throws IOException {
+        if(round.isFinished()) {
+            showWinner();
+            return;
+        }
+        Player current = tm.getCurrentPlayer();
+        refreshBoard();
+
+        if(round.isWaitingInitialColor()) {
+            Color color;
+            if(current instanceof BotPlayer) {
+                color = ((BotPlayer) current).chooseWildColor();
+            } else {
+                color = chooseColor();
+            }
+
+            if(color == null) return;
+
+            round.chooseInitialColor(color);
+        }
+
+        if(current instanceof BotPlayer) {
+            PauseTransition delay = new PauseTransition(Duration.millis(800));
+            delay.setOnFinished(e -> {
+                try {
+
+                    PlayerAction action = round.requestAction();
+
+                    round.applyAction(action);
+
+                    refreshBoard();
+
+                    startTurn();
+
+                } catch (Exception ex) {
+                    showError(ex.getMessage());
+                }
+            });
+            delay.play();
+        } else {
+
+            refreshBoard();
+        }
+    }
+
+    private void showTopCard() throws IOException {
+        topCardPane.getChildren().clear();
+        Card topCard = round.getTopCard();
+
+        if(topCard == null) return;
+
+        FXMLLoader loader = new FXMLLoader(Main.class.getResource("Card.fxml"));
+        Node node = loader.load();
+
+        CardController controller = loader.getController();
+        controller.setCardData(topCard);
+
+        node.setMouseTransparent(true);
+        topCardPane.getChildren().add(node);
+    }
+
+    private void handleCardClick(int index) {
+        Player current = tm.getCurrentPlayer();
+
+        if(!(current instanceof HumanPlayer)) {
+            return;
+        }
+        if(!round.isCardPlayable(index)) {
+            showError("you cant play this card");
+            return;
+        }
+        Card selectedCard = current.getHand().get(index);
+        Color chosenColor = Color.NONE;
+
+        if(selectedCard.getType() == CardType.WILD || selectedCard.getType() == CardType.WILD_DRAW_FOUR) {
+            chosenColor = chooseColor();
+            if(chosenColor == null) return;
+        }
+
+        HumanPlayer human = (HumanPlayer) current;
+        human.setNextAction(PlayerAction.play(index, chosenColor));
+        executeHumanAction();
+    }
+    private void executeHumanAction() {
+        try {
+
+            PlayerAction action = round.requestAction();
+
+            round.applyAction(action);
+
+            refreshBoard();
+
+            startTurn();
+
+        } catch (Exception e) {
+
+            showError(e.getMessage());
+
+        }
+    }
+    private void showWinner() {
+
+        Player winner = round.getWinner();
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Round Finished");
+        alert.setHeaderText(winner.getName() + " Won!");
+        alert.setContentText("The round has finished.");
+        alert.showAndWait();
+    }
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Invalid Action");
+        alert.setHeaderText("Action could not be completed");
+        alert.setContentText(message);
+        alert.show();
+    }
+    private Color chooseColor() {
+
+        List<String> colors =
+                List.of("RED", "BLUE", "GREEN", "YELLOW");
+
+        ChoiceDialog<String> dialog =
+                new ChoiceDialog<>("RED", colors);
+
+        dialog.setTitle("Choose Color");
+
+        dialog.setHeaderText("Select the next active color");
+
+        dialog.setContentText("Color:");
+
+        return dialog.showAndWait()
+                .map(Color::valueOf)
+                .orElse(null);
+    }
 }

@@ -46,7 +46,7 @@ public class GameSetupController {
 
     @FXML
     void minBot(ActionEvent event) {
-        if(botCount > 0) {
+        if(botCount > 0 && playerCount != 1) {
             botCount--;
             botLabel.setText(Integer.toString(botCount));
         }
