@@ -80,8 +80,6 @@ public class EndGameModeController {
         } else {
             limit = scoreCount;
         }
-        System.out.println("Mode: " + isActiveRound);
-        System.out.println("Limit: " + (isActiveRound ? roundCount : scoreCount));
         GameSetting.setSettings(isActiveRound, limit);
 
         FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameBoard.fxml"));

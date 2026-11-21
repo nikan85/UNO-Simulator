@@ -25,8 +25,10 @@ public class mainMenuController {
     }
 
     @FXML
-    void statistics(ActionEvent event) {
-
+    void statistics(ActionEvent event) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("Leaderboard.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        Main.setScene(scene);
     }
 
 }
