@@ -8,10 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ChoiceDialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
@@ -33,6 +30,7 @@ import org.example.uno.Model.entity.player.PlayerAction;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 public class GameBoardController {
 
@@ -136,14 +134,13 @@ public class GameBoardController {
         executeHumanAction();
     }
 
-
     private Round round;
+
     private final TurnManager tm = TurnManager.getInstance();
     private final ScoreManager scoreManager = new ScoreManager();
     private boolean recorded = false;
     private int roundPoints = 0;
     private Game game;
-
     @FXML
     public void initialize() throws IOException {
         mouseScroll();
@@ -157,6 +154,7 @@ public class GameBoardController {
             }
         });
     }
+
     private void showMyHand() throws IOException {
         myHandPane.getChildren().clear();
 
@@ -190,7 +188,6 @@ public class GameBoardController {
         double contentWidth = Math.max(750, x + 119 + 25);
         myHandPane.setPrefWidth(contentWidth);
     }
-
     private void creatPlayers() {
         tm.addPlayer(new HumanPlayer(CurrentAccount.getCurrentAccount()));
 
@@ -392,6 +389,7 @@ public class GameBoardController {
         human.setNextAction(PlayerAction.play(index, chosenColor));
         executeHumanAction();
     }
+
     private void executeHumanAction() {
         try {
 
@@ -442,7 +440,6 @@ public class GameBoardController {
         winnerPane.setVisible(true);
         winnerPane.setManaged(true);
     }
-
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Invalid Action");
@@ -450,6 +447,7 @@ public class GameBoardController {
         alert.setContentText(message);
         alert.show();
     }
+
     private Color chooseColor() {
 
         List<String> colors =
@@ -468,7 +466,6 @@ public class GameBoardController {
                 .map(Color::valueOf)
                 .orElse(null);
     }
-
     private void updateActiveColorLabel() {
         Color color = round.getActiveColor();
 
@@ -507,5 +504,213 @@ public class GameBoardController {
 
             event.consume();
         });
+    }
+
+    @FXML
+    private void openCheatMenu(ActionEvent event) {
+
+        List<String> cheats = List.of(
+                "Give Card",
+                "Change Top",
+                "Empty Deck",
+                "Win Round"
+        );
+
+        ChoiceDialog<String> dialog =
+                new ChoiceDialog<>("Give Card", cheats);
+
+        dialog.setTitle("UNO Cheats");
+        dialog.setHeaderText("Choose a cheat code");
+        dialog.setContentText("Available cheats:");
+
+        Optional<String> result = dialog.showAndWait();
+
+        if (result.isEmpty()) {
+            return;
+        }
+
+        try {
+
+            switch (result.get()) {
+
+                case "Give Card":
+                    askForCheatCard(false);
+                    break;
+
+                case "Change Top":
+                    askForCheatCard(true);
+                    break;
+
+                case "Empty Deck":
+
+                    if (confirmCheat("Leave only one card in DrawPile?")) {
+                        round.cheatEmptyDeck();
+                        refreshBoard();
+                        showSuccess("DrawPile now contains only one card.");
+                    }
+                    break;
+
+                case "Win Round":
+
+                    if (confirmCheat("Finish this round for the current player?")) {
+                        round.cheatWinRound();
+                        showWinner();
+                    }
+                    break;
+            }
+
+        } catch (Exception e) {
+            showError(e.getMessage());
+        }
+    }
+    private void askForCheatCard(boolean topCard) {
+
+        // Step 1: Choose card type
+        CardType type = chooseCardType();
+
+        if (type == null) {
+            return;
+        }
+
+        // Step 2: Choose color
+        Color color;
+
+        if (type == CardType.WILD ||
+                type == CardType.WILD_DRAW_FOUR) {
+
+            if (topCard) {
+                // Wild card on table needs an active color
+                color = chooseCardColor(false);
+            } else {
+                // Wild card in hand has NONE color
+                color = Color.NONE;
+            }
+
+        } else {
+            color = chooseCardColor(false);
+        }
+
+        if (color == null) {
+            return;
+        }
+
+        // Step 3: Choose number if necessary
+        int value = 0;
+
+        if (type == CardType.NUMBER) {
+
+            Integer selectedNumber = chooseCardNumber();
+
+            if (selectedNumber == null) {
+                return;
+            }
+
+            value = selectedNumber;
+        }
+
+        // Execute cheat
+        try {
+
+            if (topCard) {
+                round.cheatTop(type, color, value);
+            } else {
+                round.cheatGive(type, color, value);
+            }
+
+            refreshBoard();
+
+            showSuccess("Cheat executed successfully!");
+
+        } catch (Exception e) {
+            showError(e.getMessage());
+        }
+    }
+    private boolean confirmCheat(String message) {
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+
+        alert.setTitle("Confirm Cheat");
+        alert.setHeaderText("Are you sure?");
+        alert.setContentText(message);
+
+        Optional<ButtonType> result = alert.showAndWait();
+
+        return result.isPresent() &&
+                result.get() == ButtonType.OK;
+    }
+    private void showSuccess(String message) {
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
+        alert.setTitle("Cheat");
+        alert.setHeaderText("Success!");
+        alert.setContentText(message);
+
+        alert.show();
+    }
+    private CardType chooseCardType() {
+
+        List<CardType> types = List.of(
+                CardType.NUMBER,
+                CardType.SKIP,
+                CardType.REVERSE,
+                CardType.DRAW_TWO,
+                CardType.WILD,
+                CardType.WILD_DRAW_FOUR
+        );
+
+        ChoiceDialog<CardType> dialog =
+                new ChoiceDialog<>(CardType.NUMBER, types);
+
+        dialog.setTitle("Choose Card Type");
+        dialog.setHeaderText("Select the type of card");
+        dialog.setContentText("Card Type:");
+
+        return dialog.showAndWait().orElse(null);
+    }
+    private Integer chooseCardNumber() {
+
+        List<Integer> numbers = List.of(
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+        );
+
+        ChoiceDialog<Integer> dialog =
+                new ChoiceDialog<>(0, numbers);
+
+        dialog.setTitle("Choose Number");
+        dialog.setHeaderText("Select the number of the card");
+        dialog.setContentText("Number:");
+
+        return dialog.showAndWait().orElse(null);
+    }
+    private Color chooseCardColor(boolean allowNone) {
+
+        List<Color> colors;
+
+        if (allowNone) {
+            colors = List.of(
+                    Color.RED,
+                    Color.BLUE,
+                    Color.GREEN,
+                    Color.YELLOW,
+                    Color.NONE
+            );
+        } else {
+            colors = List.of(
+                    Color.RED,
+                    Color.BLUE,
+                    Color.GREEN,
+                    Color.YELLOW
+            );
+        }
+
+        ChoiceDialog<Color> dialog =
+                new ChoiceDialog<>(colors.get(0), colors);
+
+        dialog.setTitle("Choose Card Color");
+        dialog.setHeaderText("Select the card color");
+        dialog.setContentText("Color:");
+
+        return dialog.showAndWait().orElse(null);
     }
 }

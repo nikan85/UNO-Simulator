@@ -135,4 +135,10 @@ public class Deck {
     public int remaining() {
         return drawQueue.size();
     }
+
+    public void cheatLeaveOneCard() {
+        while(drawQueue.size() > 1) {
+            drawQueue.dequeue();
+        }
+    }
 }

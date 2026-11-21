@@ -56,6 +56,26 @@
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
+      <Button
+              layoutX="1070.0"
+              layoutY="100.0"
+              prefWidth="120.0"
+              prefHeight="35.0"
+              text="CHEATS"
+              onAction="#openCheatMenu"
+              style="
+            -fx-background-color: #24202A;
+            -fx-text-fill: #F5D65C;
+            -fx-font-weight: bold;
+            -fx-background-radius: 12;
+            -fx-border-color: #F5D65C;
+            -fx-border-radius: 12;
+            -fx-border-width: 1.5;
+        ">
+         <cursor>
+            <Cursor fx:constant="HAND"/>
+         </cursor>
+      </Button>
       <Pane fx:id="topCardPane" layoutX="680.0" layoutY="203.0" prefHeight="178.0" prefWidth="119.0" />
       <StackPane layoutX="400.0" layoutY="203.0" prefHeight="178.0" prefWidth="119.0">
          <ImageView fitHeight="178.0" fitWidth="119.0" mouseTransparent="true" translateX="-8.0" translateY="-5.0">

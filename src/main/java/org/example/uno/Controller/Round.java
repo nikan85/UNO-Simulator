@@ -312,4 +312,55 @@ public class Round {
     public int getDrawPileSize() {
         return deck.remaining();
     }
+
+    public void cheatGive(CardType type, Color color, int value) {
+        if(finished) {
+            throw new IllegalStateException("round is finished");
+        }
+        Card card;
+        if(type == CardType.NUMBER) {
+            card = new Card(color, value);
+        } else if(type == CardType.WILD || type == CardType.WILD_DRAW_FOUR) {
+            if(color != Color.NONE) {
+                throw new IllegalArgumentException("wilds must be NONE color");
+            }
+            card = new Card(Color.NONE, type);
+        } else {
+            card = new Card(color, type);
+        }
+        turns.getCurrentPlayer().addCard(card);
+    }
+    public void cheatTop(CardType type, Color color, int value) {
+        if (finished) {
+            throw new IllegalStateException("Round is finished");
+        }
+        Card card;
+
+        if (type == CardType.NUMBER) {
+            card = new Card(color, value);
+        } else if (type == CardType.WILD || type == CardType.WILD_DRAW_FOUR) {
+            card = new Card(Color.NONE, type);
+            card.setColor(color);
+        } else {
+            card = new Card(color, type);
+        }
+        discardPile.pop();
+        discardPile.push(card);
+
+        activeColor = color;
+    }
+    public void cheatEmptyDeck() {
+        deck.cheatLeaveOneCard();
+    }
+    public void cheatWinRound() {
+        Player current = turns.getCurrentPlayer();
+
+        while (current.getHandSize() > 1) {
+            current.removeCard(current.getHandSize() - 1);
+        }
+
+        waitingDrawnDecision = false;
+        finished = true;
+        winner = current;
+    }
 }
