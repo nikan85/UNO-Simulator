@@ -125,6 +125,21 @@ public class TurnManager {
         isClockWise = true;
     }
 
+    public Player[] getPlayersInOrder() {
+        if(players.isEmpty()) {
+            return new Player[0];
+        }
+        Player[] result = new Player[players.size()];
+
+        DoublyNode<Player> node = players.getHead();
+
+        for (int i = 0; i < result.length; i++) {
+            result[i] = node.getPlayer();
+            node = node.getNext();
+        }
+        return result;
+    }
+
     public boolean isClockWise() {
         return isClockWise;
     }

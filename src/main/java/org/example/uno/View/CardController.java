@@ -77,28 +77,37 @@ public class CardController {
         addHoverEffect();
     }
     private String getCardColor(Card card) {
-        if(card.getColor() == Color.YELLOW) {
-            return "-fx-background-color: #fedc00";
-        } else if(card.getColor() == Color.BLUE) {
-            return "-fx-background-color: #002fba";
-        } else if(card.getColor() == Color.GREEN) {
-            return "-fx-background-color: #039614";
-        } else if(card.getColor() == Color.RED) {
-            return "-fx-background-color: #b00404";
+        String gradient;
+
+        if (card.getColor() == Color.YELLOW) {
+            gradient = "linear-gradient(to bottom right, #F5D65C, #D99500)";
+        } else if (card.getColor() == Color.BLUE) {
+            gradient = "linear-gradient(to bottom right, #4199EC, #204BB8)";
+        } else if (card.getColor() == Color.GREEN) {
+            gradient = "linear-gradient(to bottom right, #35C995, #087451)";
+        } else if (card.getColor() == Color.RED) {
+            gradient = "linear-gradient(to bottom right, #EC5D75, #AD1742)";
         } else {
-            return "-fx-background-color: #000000";
+            gradient = "linear-gradient(to bottom right, #555555, #151515)";
         }
+
+        return "-fx-background-color: " + gradient + ";" +
+                "-fx-background-radius: 20;" +
+                "-fx-border-color: black;" +
+                "-fx-border-width: 2;" +
+                "-fx-border-radius: 20;";
     }
     private void addHoverEffect() {
 
         rootPane.setOnMouseEntered(e -> {
+            rootPane.toFront();
 
             TranslateTransition animation =
                     new TranslateTransition(
                             Duration.millis(150), rootPane
                     );
 
-            animation.setToY(-30);
+            animation.setToY(-8);
             animation.play();
         });
 

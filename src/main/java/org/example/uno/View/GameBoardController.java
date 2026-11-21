@@ -11,10 +11,13 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 import org.example.uno.Controller.*;
@@ -35,6 +38,8 @@ public class GameBoardController {
 
     @FXML
     private Pane myHandPane;
+    @FXML
+    private ScrollPane myHandScrollPane;
 
     @FXML
     private Pane playersPane;
@@ -44,6 +49,8 @@ public class GameBoardController {
 
     @FXML
     private Pane topCardPane;
+    @FXML
+    private Label drawPileCountLabel;
     @FXML
     private ImageView passButton;
     @FXML
@@ -99,8 +106,6 @@ public class GameBoardController {
         Player cur = tm.getCurrentPlayer();
         if(!(cur instanceof HumanPlayer)) return;
 
-        if(round.isWaitingDrawnDecision()) return;
-
         HumanPlayer human = (HumanPlayer) cur;
         human.setNextAction(PlayerAction.pass());
         executeHumanAction();
@@ -141,6 +146,7 @@ public class GameBoardController {
 
     @FXML
     public void initialize() throws IOException {
+        mouseScroll();
         setupGame();
         refreshBoard();
         Platform.runLater(() -> {
@@ -157,10 +163,10 @@ public class GameBoardController {
         Player current = tm.getCurrentPlayer();
 
         if(!(current instanceof HumanPlayer)) {
-            myHandPane.setVisible(false);
+            myHandScrollPane.setVisible(false);
             return;
         }
-        myHandPane.setVisible(true);
+        myHandScrollPane.setVisible(true);
 
         int x = 0;
         for(int i=0; i<current.getHandSize(); i++) {
@@ -178,8 +184,11 @@ public class GameBoardController {
             node.setTranslateX(x);
             node.setLayoutX(25);
             node.setLayoutY(10);
-            x += 70;
+            x += 80;
         }
+
+        double contentWidth = Math.max(750, x + 119 + 25);
+        myHandPane.setPrefWidth(contentWidth);
     }
 
     private void creatPlayers() {
@@ -207,17 +216,17 @@ public class GameBoardController {
     private void showPlayers() {
         playersPane.getChildren().clear();
 
-        Player[] players = tm.getPlayersFromCurrent();
+        Player[] players = tm.getPlayersInOrder();
         int totalPlayers = players.length;
 
         double centerX = 614;
-        double centerY = 290;
+        double centerY = 285;
 
-        double radiusX = 400;
-        double radiusY = 130;
+        double radiusX = 450;
+        double radiusY = 150;
 
         double anglePart = 360.0 / totalPlayers;
-        double myAngle = 90;
+        Player currentPlayer = tm.getCurrentPlayer();
 
         for(int i=0; i< totalPlayers; i++) {
             Player player = players[i];
@@ -228,22 +237,52 @@ public class GameBoardController {
             double x = centerX + radiusX * Math.cos(radian);
             double y = centerY + radiusY * Math.sin(radian);
 
-            Label playerLabel = new Label(player.getName() + "\n" + player.getHandSize() + " Cards");
+            boolean isCurrent = player==currentPlayer;
 
-            playerLabel.setPrefSize(160,65);
-            playerLabel.setAlignment(Pos.CENTER);
+            VBox playerBox = new VBox(4);
+            playerBox.setPrefSize(100, 56);
+            playerBox.setAlignment(Pos.CENTER);
 
-            playerLabel.setStyle("-fx-background-color: rgba(0,0,0,0.75);" +
+            Label nameLabel = new Label(player.getName());
+            nameLabel.setMaxWidth(122);
+            nameLabel.setAlignment(Pos.CENTER);
+            nameLabel.setStyle(
                     "-fx-text-fill: white;" +
-                    "-fx-font-size: 17px;" +
-                    "-fx-font-weight: bold;" +
-                    "-fx-background-radius: 15;"
+                            "-fx-font-size: 14px;" +
+                            "-fx-font-weight: bold;"
+            );
+            Label cardsLabel = new Label(
+                    player.getHandSize() + " Cards"
+            );
+            cardsLabel.setStyle(
+                    "-fx-text-fill: #BFC9D4;" +
+                            "-fx-font-size: 11px;"
+            );
+            playerBox.getChildren().addAll(
+                    nameLabel,
+                    cardsLabel
+            );
+            String borderColor = isCurrent
+                    ? "#F5D65C"
+                    : "rgba(255,255,255,0.25)";
+
+            String shadow = isCurrent
+                    ? "dropshadow(gaussian, rgba(245,214,92,0.45), 14, 0.3, 0, 0)"
+                    : "dropshadow(gaussian, rgba(0,0,0,0.35), 8, 0.2, 0, 2)";
+
+            playerBox.setStyle(
+                    "-fx-background-color: rgba(15,22,32,0.90);" +
+                            "-fx-background-radius: 12;" +
+                            "-fx-border-color: " + borderColor + ";" +
+                            "-fx-border-width: " + (isCurrent ? "2" : "1") + ";" +
+                            "-fx-border-radius: 12;" +
+                            "-fx-effect: " + shadow + ";"
             );
 
-            playerLabel.setLayoutX(x - 80);
-            playerLabel.setLayoutY(y - 32);
+            playerBox.setLayoutX(x - 66);
+            playerBox.setLayoutY(y - 28);
 
-            playersPane.getChildren().add(playerLabel);
+            playersPane.getChildren().add(playerBox);
         }
     }
 
@@ -252,6 +291,7 @@ public class GameBoardController {
         showPlayers();
         showTopCard();
         updateActiveColorLabel();
+        drawPileCountLabel.setText(String.valueOf(round.getDrawPileSize()));
 
         boolean waiting = round.isWaitingDrawnDecision();
         boolean humanTurn = tm.getCurrentPlayer() instanceof HumanPlayer;
@@ -291,7 +331,7 @@ public class GameBoardController {
         }
 
         if(current instanceof BotPlayer) {
-            PauseTransition delay = new PauseTransition(Duration.millis(800));
+            PauseTransition delay = new PauseTransition(Duration.millis(1800));
             delay.setOnFinished(e -> {
                 try {
 
@@ -434,19 +474,38 @@ public class GameBoardController {
 
         switch (color) {
             case RED:
-                activeColorLabel.setStyle("-fx-background-color: #b00404; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                activeColorLabel.setStyle("-fx-background-color: #EC5D75; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
                 break;
             case YELLOW:
-                activeColorLabel.setStyle("-fx-background-color: #fedc00; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                activeColorLabel.setStyle("-fx-background-color: #F5D65C; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
                 break;
             case GREEN:
-                activeColorLabel.setStyle("-fx-background-color: #039614; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                activeColorLabel.setStyle("-fx-background-color: #35C995; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
                 break;
             case BLUE:
-                activeColorLabel.setStyle("-fx-background-color: #002fba; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
+                activeColorLabel.setStyle("-fx-background-color: #4199EC; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
                 break;
             default:
                 activeColorLabel.setStyle("-fx-background-color: transparent; -fx-border-color: black;  -fx-border-radius: 50%; -fx-background-radius: 50%");
         }
+    }
+
+    private void mouseScroll() {
+        myHandScrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
+
+            double delta = event.getDeltaY();
+
+            double newValue = myHandScrollPane.getHvalue()
+                    - delta / 1000;
+
+            newValue = Math.max(
+                    myHandScrollPane.getHmin(),
+                    Math.min(myHandScrollPane.getHmax(), newValue)
+            );
+
+            myHandScrollPane.setHvalue(newValue);
+
+            event.consume();
+        });
     }
 }

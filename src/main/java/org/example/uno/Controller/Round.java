@@ -308,4 +308,8 @@ public class Round {
     public Color getActiveColor() {
         return activeColor;
     }
+
+    public int getDrawPileSize() {
+        return deck.remaining();
+    }
 }

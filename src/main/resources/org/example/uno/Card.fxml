@@ -22,7 +22,7 @@
                   <Font name="System Bold" size="25.0" />
                </font>
             </Text>
-            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="64.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <Text fx:id="midNumber" fill="WHITE" layoutX="42.0" layoutY="110.0" stroke="BLACK" strokeType="OUTSIDE" strokeWidth="3.0" text="3">
                <font>
                   <Font name="System Bold" size="66.0" />
@@ -32,7 +32,7 @@
       </AnchorPane>
       <AnchorPane fx:id="reversePane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
-            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="64.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <ImageView fitHeight="24.0" fitWidth="29.0" layoutX="6.0" layoutY="8.0" pickOnBounds="true" preserveRatio="true" rotate="45.0">
                <image>
                   <Image url="@images/Reverse.png" />
@@ -52,7 +52,7 @@
       </AnchorPane>
       <AnchorPane fx:id="skipPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
-            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="64.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <ImageView fitHeight="81.0" fitWidth="86.0" layoutX="20.0" layoutY="44.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
                <image>
                   <Image url="@images/Skip.png" />
@@ -72,7 +72,7 @@
       </AnchorPane>
       <AnchorPane fx:id="wildFourPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: black; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
-            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="64.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <Text layoutX="8.0" layoutY="24.0" stroke="WHITE" strokeType="OUTSIDE" strokeWidth="2.0" text="+4">
                <font>
                   <Font name="System Bold" size="22.0" />
@@ -91,7 +91,7 @@
       </AnchorPane>
       <AnchorPane fx:id="wildPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: black; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
-            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="64.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#efce13" height="38.0" layoutX="48.0" layoutY="44.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
             <Rectangle arcHeight="10.0" arcWidth="10.0" fill="#65a01c" height="38.0" layoutX="40.0" layoutY="89.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
             <Rectangle arcHeight="10.0" arcWidth="10.0" fill="DODGERBLUE" height="38.0" layoutX="20.0" layoutY="69.0" rotate="45.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="29.0" />
@@ -140,7 +140,7 @@
       </AnchorPane>
       <AnchorPane fx:id="wildTwoPane" prefHeight="178.0" prefWidth="119.0" style="-fx-background-color: #fedc00; -fx-background-radius: 20; -fx-border-color: black; -fx-border-radius: 20;" visible="false">
          <children>
-            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="67.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
+            <Ellipse fill="#ffffff00" layoutX="59.0" layoutY="86.0" radiusX="42.0" radiusY="64.0" rotate="50.0" stroke="WHITE" strokeType="INSIDE" strokeWidth="5.0" />
             <Text fill="WHITE" layoutX="7.0" layoutY="26.0" stroke="BLACK" strokeType="OUTSIDE" text="+2">
                <font>
                   <Font name="System Bold" size="22.0" />
