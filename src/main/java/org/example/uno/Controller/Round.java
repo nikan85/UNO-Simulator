@@ -26,6 +26,9 @@ public class Round {
     private Player winner = null;
     private boolean waitingDrawnDecision = false;
 
+    private Player pendingUnoPlayer = null;
+    private CardType pendingUnoType = null;
+
     public Round(TurnManager turns) {
         this(turns, new DrawMachine());
     }
@@ -103,6 +106,7 @@ public class Round {
     }
     private void playFromHand(int index, Color chosenColor) {
         Player player = turns.getCurrentPlayer();
+        boolean playedDrawnCard = waitingDrawnDecision;
         if(index < 0 | index >= player.getHandSize()) {
             throw new IllegalArgumentException("no card at index " + index);
         }
@@ -119,7 +123,7 @@ public class Round {
         player.removeCard(index);
         waitingDrawnDecision = false;
         discardPile.push(card);
-        applyCardEffect(card, chosenColor, player);
+        applyCardEffect(card, chosenColor, player, !playedDrawnCard);
     }
     private void canAct() {
         if (finished) {
@@ -128,8 +132,11 @@ public class Round {
         if (waitingInitialColor) {
             throw new IllegalStateException("the starting Wild needs a color first");
         }
+        if (pendingUnoPlayer != null) {
+            throw new IllegalStateException("UNO must be declared or penalized first");
+        }
     }
-    private void applyCardEffect(Card card, Color chosenColor, Player player) {
+    private void applyCardEffect(Card card, Color chosenColor, Player player, boolean canUno) {
         if(card.getType() == CardType.WILD || card.getType() == CardType.WILD_DRAW_FOUR) {
             card.setColor(chosenColor);
             activeColor = chosenColor;
@@ -148,6 +155,13 @@ public class Round {
             winner = player;
             return;
         }
+
+        if(canUno && player.getHandSize() == 1) {
+            pendingUnoPlayer = player;
+            pendingUnoType = card.getType();
+            return;
+        }
+
         if(card.getType() == CardType.SKIP) {
             turns.skipPlayer();
         } else if(card.getType() == CardType.REVERSE) {
@@ -362,5 +376,41 @@ public class Round {
         waitingDrawnDecision = false;
         finished = true;
         winner = current;
+    }
+
+    public boolean hasPendingUno() {
+        return pendingUnoPlayer != null;
+    }
+    public Player getPendingUnoPlayer() {
+        return pendingUnoPlayer;
+    }
+    public void declareUno() {
+        resolveUno(false);
+    }
+    public void missUno() {
+        resolveUno(true);
+    }
+
+    private void resolveUno(boolean applyPenalty) {
+        if(pendingUnoPlayer == null) {
+            throw new IllegalStateException("there is no pending UNO");
+        }
+
+        Player player = pendingUnoPlayer;
+        CardType type = pendingUnoType;
+
+        pendingUnoPlayer = null;
+        pendingUnoType = null;
+
+        if(applyPenalty) {
+            deck.dealingCard(player,2);
+        }
+        if(type == CardType.SKIP) {
+            turns.skipPlayer();
+        } else if(type == CardType.REVERSE) {
+            turns.applyReverse();
+        } else {
+            turns.nextTurn();
+        }
     }
 }

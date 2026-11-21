@@ -1,20 +1,20 @@
 package org.example.uno.View;
 
-import javafx.animation.PauseTransition;
+import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 import org.example.uno.Controller.*;
@@ -76,7 +76,26 @@ public class GameBoardController {
     private Text winnerScoreLabel;
 
     @FXML
+    private AnchorPane roundSummaryPane;
+
+    @FXML
+    private Label roundWinnerLabel;
+
+    @FXML
+    private Label roundPointsLabel;
+
+    @FXML
+    private VBox roundScoreboard;
+
+    @FXML
+    private Button unoBTN;
+
+    @FXML
+    private Label unoTimerLabel;
+
+    @FXML
     void backMenu(ActionEvent event) throws IOException {
+        hideUnoButton();
         FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("mainMenu.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         Main.setScene(scene);
@@ -89,6 +108,7 @@ public class GameBoardController {
 
     @FXML
     void exit(ActionEvent event) throws IOException {
+        hideUnoButton();
         FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("GameSetup.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         Main.setScene(scene);
@@ -102,6 +122,9 @@ public class GameBoardController {
     @FXML
     void passTurn(MouseEvent event) {
         Player cur = tm.getCurrentPlayer();
+        if (round.hasPendingUno()) {
+            return;
+        }
         if(!(cur instanceof HumanPlayer)) return;
 
         HumanPlayer human = (HumanPlayer) cur;
@@ -112,6 +135,9 @@ public class GameBoardController {
     @FXML
     void drawCard(MouseEvent event) {
         Player cur = tm.getCurrentPlayer();
+        if (round.hasPendingUno()) {
+            return;
+        }
         if(!(cur instanceof HumanPlayer)) return;
 
         if(round.isWaitingDrawnDecision()) return;
@@ -125,6 +151,9 @@ public class GameBoardController {
     void useDrawMachine(MouseEvent event) {
         Player current = tm.getCurrentPlayer();
 
+        if (round.hasPendingUno()) {
+            return;
+        }
         if(!(current instanceof HumanPlayer)) return;
         if(!round.hasPendingPenalty()) return;
 
@@ -132,6 +161,173 @@ public class GameBoardController {
         human.setNextAction(PlayerAction.useMachine());
 
         executeHumanAction();
+    }
+
+    private PauseTransition unoTimer;
+    private Timeline unoColorAnimation;
+    private ScaleTransition unoPulseAnimation;
+    private int unoSecondsRemaining;
+
+    @FXML
+    void doUno(ActionEvent event) {
+        try {
+            if (!round.hasPendingUno()) return;
+            hideUnoButton();
+            round.declareUno();
+            showSuccess("UNO! Successfully declared.");
+
+            refreshBoard();
+            startTurn();
+
+        } catch (Exception e) {
+            showError(e.getMessage());
+        }
+    }
+    private void showUnoButton() {
+        unoBTN.setVisible(true);
+        unoBTN.setManaged(true);
+        unoBTN.setOpacity(0);
+        unoBTN.setScaleX(0.7);
+        unoBTN.setScaleY(0.7);
+
+        FadeTransition fade = new FadeTransition(
+                Duration.millis(250), unoBTN
+        );
+
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.play();
+        DropShadow glow = new DropShadow();
+        glow.setColor(javafx.scene.paint.Color.YELLOW);
+        glow.setRadius(25);
+        glow.setSpread(0.5);
+
+        unoBTN.setEffect(glow);
+        unoTimerLabel.setVisible(true);
+        unoTimerLabel.setManaged(true);
+
+        unoSecondsRemaining = 5;
+        unoTimerLabel.setText("5");
+        unoPulseAnimation = new ScaleTransition(
+                Duration.millis(350), unoBTN
+        );
+
+        unoPulseAnimation.setFromX(1.0);
+        unoPulseAnimation.setFromY(1.0);
+        unoPulseAnimation.setToX(1.12);
+        unoPulseAnimation.setToY(1.12);
+        unoPulseAnimation.setAutoReverse(true);
+        unoPulseAnimation.setCycleCount(Animation.INDEFINITE);
+        unoPulseAnimation.play();
+
+        unoColorAnimation = new Timeline(
+                new KeyFrame(Duration.ZERO, e ->
+                        unoBTN.setStyle("-fx-background-color: #E52D43; " +
+                                "-fx-text-fill: white; " +
+                                "-fx-font-size: 27px; " +
+                                "-fx-font-weight: bold; " +
+                                "-fx-background-radius: 30; " +
+                                "-fx-border-color: #F5D65C; " +
+                                "-fx-border-width: 3; " +
+                                "-fx-border-radius: 30;")),
+
+                new KeyFrame(Duration.millis(300), e ->
+                        unoBTN.setStyle("-fx-background-color: #F5D65C; " +
+                                "-fx-text-fill: #21151B; " +
+                                "-fx-font-size: 27px; " +
+                                "-fx-font-weight: bold; " +
+                                "-fx-background-radius: 30; " +
+                                "-fx-border-color: white; " +
+                                "-fx-border-width: 3; " +
+                                "-fx-border-radius: 30;")),
+
+                new KeyFrame(Duration.millis(600), e ->
+                        unoBTN.setStyle("-fx-background-color: #2589E8; " +
+                                "-fx-text-fill: white; " +
+                                "-fx-font-size: 27px; " +
+                                "-fx-font-weight: bold; " +
+                                "-fx-background-radius: 30; " +
+                                "-fx-border-color: #F5D65C; " +
+                                "-fx-border-width: 3; " +
+                                "-fx-border-radius: 30;")),
+
+                new KeyFrame(Duration.millis(900), e ->
+                        unoBTN.setStyle("-fx-background-color: #29A65A; " +
+                                "-fx-text-fill: white; " +
+                                "-fx-font-size: 27px; " +
+                                "-fx-font-weight: bold; " +
+                                "-fx-background-radius: 30; " +
+                                "-fx-border-color: white; " +
+                                "-fx-border-width: 3; " +
+                                "-fx-border-radius: 30;"))
+        );
+        unoColorAnimation.setCycleCount(Animation.INDEFINITE);
+        unoColorAnimation.play();
+
+        unoTimer = new PauseTransition(Duration.seconds(1));
+
+        unoTimer.setOnFinished(e -> {
+            unoSecondsRemaining--;
+
+            if (unoSecondsRemaining > 0) {
+                unoTimerLabel.setText(
+                        String.valueOf(unoSecondsRemaining)
+                );
+                unoTimer.playFromStart();
+
+            } else {
+                unoMissed();
+            }
+        });
+        unoTimer.play();
+    }
+    private void hideUnoButton() {
+        if (unoTimer != null) {
+            unoTimer.stop();
+        }
+        if (unoColorAnimation != null) {
+            unoColorAnimation.stop();
+        }
+        if (unoPulseAnimation != null) {
+            unoPulseAnimation.stop();
+        }
+        unoBTN.setScaleX(1);
+        unoBTN.setScaleY(1);
+
+        unoBTN.setVisible(false);
+        unoBTN.setManaged(false);
+
+        unoTimerLabel.setVisible(false);
+        unoTimerLabel.setManaged(false);
+    }
+    private void unoMissed() {
+        try {
+            hideUnoButton();
+            round.missUno();
+            showError("Time's up! 2 cards penalty.");
+            refreshBoard();
+            startTurn();
+
+        } catch (Exception e) {
+            showError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void nextRound(ActionEvent event) {
+        try {
+            roundSummaryPane.setVisible(false);
+            roundSummaryPane.setManaged(false);
+
+            game.startNextRound();
+            round = game.getCurrentRound();
+
+            refreshBoard();
+            startTurn();
+
+        } catch (Exception e) {
+            showError(e.getMessage());
+        }
     }
 
     private Round round;
@@ -295,20 +491,26 @@ public class GameBoardController {
         boolean showPass = waiting && humanTurn;
         boolean showMachine = humanTurn && round.hasPendingPenalty();
         boolean isClockWise = tm.isClockWise();
+        boolean unoPending = round.hasPendingUno();
         passButton.setVisible(showPass);
         passButton.setManaged(showPass);
-        drawButton.setDisable(waiting);
         drawMachine.setVisible(showMachine);
         drawMachine.setManaged(showMachine);
         clockwise.setVisible(isClockWise);
         unclockwise.setVisible(!isClockWise);
         clockwise.setManaged(isClockWise);
         unclockwise.setManaged(!isClockWise);
+        drawButton.setDisable(waiting || unoPending);
+        passButton.setDisable(unoPending);
+        drawMachine.setDisable(unoPending);
     }
 
     private void startTurn() throws IOException {
         if(round.isFinished()) {
             showWinner();
+            return;
+        }
+        if (round.hasPendingUno()) {
             return;
         }
         Player current = tm.getCurrentPlayer();
@@ -331,13 +533,17 @@ public class GameBoardController {
             PauseTransition delay = new PauseTransition(Duration.millis(1800));
             delay.setOnFinished(e -> {
                 try {
-
                     PlayerAction action = round.requestAction();
 
                     round.applyAction(action);
+                    if (round.hasPendingUno()) {
+                        Player pending = round.getPendingUnoPlayer();
 
+                        if (pending instanceof BotPlayer) {
+                            round.declareUno();
+                        }
+                    }
                     refreshBoard();
-
                     startTurn();
 
                 } catch (Exception ex) {
@@ -373,6 +579,9 @@ public class GameBoardController {
         if(!(current instanceof HumanPlayer)) {
             return;
         }
+        if (round.hasPendingUno()) {
+            return;
+        }
         if(!round.isCardPlayable(index)) {
             showError("you cant play this card");
             return;
@@ -392,13 +601,22 @@ public class GameBoardController {
 
     private void executeHumanAction() {
         try {
-
             PlayerAction action = round.requestAction();
-
             round.applyAction(action);
-
             refreshBoard();
 
+            if (round.hasPendingUno()) {
+                Player pending = round.getPendingUnoPlayer();
+
+                if (pending instanceof BotPlayer) {
+                    round.declareUno();
+                    refreshBoard();
+                    startTurn();
+                } else {
+                    showUnoButton();
+                }
+                return;
+            }
             startTurn();
 
         } catch (Exception e) {
@@ -408,34 +626,80 @@ public class GameBoardController {
         }
     }
     private void showWinner() {
-        game.finishRound();
-        if(game.isFinished()) {
+        roundPoints = game.finishRound();
+
+        if (game.isFinished()) {
             showWinnerPane();
         } else {
-            PauseTransition delay = new PauseTransition(Duration.seconds(1.5));
-
-            delay.setOnFinished(event -> {
-                try {
-                    game.startNextRound();
-
-                    round = game.getCurrentRound();
-
-                    refreshBoard();
-                    startTurn();
-
-                } catch (Exception e) {
-                    showError(e.getMessage());
-                }
-            });
-
-            delay.play();
+            showRoundSummary();
         }
+    }
+    private void showRoundSummary() {
+
+        Player winner = round.getWinner();
+
+        roundWinnerLabel.setText(
+                winner.getName() + " WINS!"
+        );
+
+        roundPointsLabel.setText(
+                "+" + roundPoints + " POINTS"
+        );
+
+        roundScoreboard.getChildren().clear();
+
+        Player[] players = tm.getPlayersFromCurrent();
+
+        for (Player player : players) {
+
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setPadding(new Insets(10));
+
+            row.setStyle(
+                    "-fx-background-color: rgba(255,255,255,0.08);" +
+                            "-fx-background-radius: 10;"
+            );
+
+            Label name = new Label(player.getName());
+
+            name.setStyle(
+                    "-fx-text-fill: white;" +
+                            "-fx-font-size: 15px;" +
+                            "-fx-font-weight: bold;"
+            );
+
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+
+            Label score = new Label(
+                    player.getCurrentGameScore() + " pts"
+            );
+
+            score.setStyle(
+                    "-fx-text-fill: #F5D65C;" +
+                            "-fx-font-size: 15px;" +
+                            "-fx-font-weight: bold;"
+            );
+
+            row.getChildren().addAll(name, spacer, score);
+
+            roundScoreboard.getChildren().add(row);
+        }
+
+        roundSummaryPane.setVisible(true);
+        roundSummaryPane.setManaged(true);
     }
     private void showWinnerPane() {
         Player winner = game.getGameWinner();
 
         winnerNameLabel.setText(winner.getName());
-        winnerScoreLabel.setText(Integer.toString(winner.getCurrentGameScore()));
+        winnerScoreLabel.setText(
+                Integer.toString(winner.getCurrentGameScore())
+        );
+
+        roundSummaryPane.setVisible(false);
+        roundSummaryPane.setManaged(false);
 
         winnerPane.setVisible(true);
         winnerPane.setManaged(true);
@@ -508,7 +772,9 @@ public class GameBoardController {
 
     @FXML
     private void openCheatMenu(ActionEvent event) {
-
+        if (round.hasPendingUno()) {
+            return;
+        }
         List<String> cheats = List.of(
                 "Give Card",
                 "Change Top",

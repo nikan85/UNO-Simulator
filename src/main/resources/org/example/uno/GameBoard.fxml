@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
@@ -51,29 +52,46 @@
             <Image url="@images/PassButton.png" />
          </image>
       </ImageView>
+      <Label fx:id="unoTimerLabel"
+             layoutX="1060.0"
+             layoutY="525.0"
+             prefWidth="140.0"
+             alignment="CENTER"
+             text="5"
+             visible="false"
+             managed="false"
+             style="-fx-text-fill: #F5D65C;
+              -fx-font-size: 28px;
+              -fx-font-weight: bold;" />
+
+      <Button fx:id="unoBTN"
+              layoutX="1053.0"
+              layoutY="574.0"
+              mnemonicParsing="false"
+              onAction="#doUno"
+              prefHeight="71.0"
+              prefWidth="153.0"
+              rotate="-23.7"
+              text="UNO!"
+              visible="false"
+              managed="false"
+              style="-fx-background-color: #E52D43;
+               -fx-text-fill: white;
+               -fx-font-size: 27px;
+               -fx-font-weight: bold;
+               -fx-background-radius: 30;
+               -fx-border-color: #F5D65C;
+               -fx-border-width: 3;
+               -fx-border-radius: 30;
+               -fx-cursor: hand;" />
       <Button layoutX="1071.0" layoutY="23.0" mnemonicParsing="false" onAction="#pause" prefHeight="59.0" prefWidth="56.0" style="-fx-background-color: transparent;">
          <cursor>
             <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
-      <Button
-              layoutX="1070.0"
-              layoutY="100.0"
-              prefWidth="120.0"
-              prefHeight="35.0"
-              text="CHEATS"
-              onAction="#openCheatMenu"
-              style="
-            -fx-background-color: #24202A;
-            -fx-text-fill: #F5D65C;
-            -fx-font-weight: bold;
-            -fx-background-radius: 12;
-            -fx-border-color: #F5D65C;
-            -fx-border-radius: 12;
-            -fx-border-width: 1.5;
-        ">
+      <Button layoutX="1143.0" layoutY="100.0" onAction="#openCheatMenu" prefHeight="35.0" prefWidth="70.0" style="             -fx-background-color: #24202A;             -fx-text-fill: #F5D65C;             -fx-font-weight: bold;             -fx-background-radius: 12;             -fx-border-color: #F5D65C;             -fx-border-radius: 12;             -fx-border-width: 1.5;         " text="CHEATS">
          <cursor>
-            <Cursor fx:constant="HAND"/>
+            <Cursor fx:constant="HAND" />
          </cursor>
       </Button>
       <Pane fx:id="topCardPane" layoutX="680.0" layoutY="203.0" prefHeight="178.0" prefWidth="119.0" />
@@ -155,6 +173,30 @@
                   <Cursor fx:constant="HAND" />
                </cursor>
             </Button>
+         </children>
+      </AnchorPane>
+      <AnchorPane fx:id="roundSummaryPane" managed="false" prefHeight="690.0" prefWidth="1228.0" style="-fx-background-color: rgba(0,0,0,0.78);" visible="false">
+
+         <children>
+            <VBox alignment="CENTER" layoutX="314.0" layoutY="85.0" prefHeight="520.0" prefWidth="600.0" spacing="18" style="                 -fx-background-color: #21151B;                 -fx-background-radius: 25;                 -fx-border-color: #F5D65C;                 -fx-border-width: 2;                 -fx-border-radius: 25;                 -fx-padding: 30;               ">
+
+               <Label style="-fx-text-fill: #F5D65C;                           -fx-font-size: 30px;                           -fx-font-weight: bold;" text="ROUND COMPLETED" />
+
+               <Label fx:id="roundWinnerLabel" style="-fx-text-fill: white;                           -fx-font-size: 26px;                           -fx-font-weight: bold;" text="PLAYER WINS!" />
+
+               <Label fx:id="roundPointsLabel" style="-fx-text-fill: #F5D65C;                           -fx-font-size: 32px;                           -fx-font-weight: bold;" text="+85 POINTS" />
+
+               <Label style="-fx-text-fill: white;                           -fx-font-size: 17px;                           -fx-font-weight: bold;" text="CURRENT GAME SCORES" />
+
+               <VBox fx:id="roundScoreboard" prefWidth="450" spacing="10" />
+
+               <Button onAction="#nextRound" prefHeight="55" prefWidth="250" style="                         -fx-background-color: #F5D65C;                         -fx-text-fill: #21151B;                         -fx-font-size: 18px;                         -fx-font-weight: bold;                         -fx-background-radius: 12;                     " text="NEXT ROUND">
+                  <cursor>
+                     <Cursor fx:constant="HAND" />
+                  </cursor>
+               </Button>
+
+            </VBox>
          </children>
       </AnchorPane>
    </children>
