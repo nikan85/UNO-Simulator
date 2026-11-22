@@ -14,7 +14,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="690.0" prefWidth="1228.0" stylesheets="@css/GameBoard.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.GameBoardController">
+<AnchorPane prefHeight="690.0" prefWidth="1228.0" stylesheets="@css/GameBoard.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.uno.View.GameBoardController">
    <children>
       <ImageView fitHeight="690.0" fitWidth="1228.0" pickOnBounds="true" preserveRatio="true">
          <image>

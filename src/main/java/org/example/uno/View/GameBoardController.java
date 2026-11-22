@@ -362,6 +362,17 @@ public class GameBoardController {
         }
         myHandScrollPane.setVisible(true);
 
+        current.getHand().sort((a ,b) -> {
+            int colorCompare = Integer.compare(getColorOrder(a.getColor()), getColorOrder(b.getColor()));
+            if(colorCompare != 0) return colorCompare;
+
+            int typeCompare = Integer.compare(getTypeOrder(a.getType()), getTypeOrder(b.getType()));
+            if(typeCompare != 0) return typeCompare;
+
+            return Integer.compare(a.getValue(), b.getValue());
+        });
+
+
         int x = 0;
         for(int i=0; i<current.getHandSize(); i++) {
             final int cardIndex = i;
@@ -768,6 +779,29 @@ public class GameBoardController {
 
             event.consume();
         });
+    }
+
+    private int getColorOrder(Color color) {
+        switch (color) {
+            case RED: return 0;
+            case YELLOW: return 1;
+            case GREEN: return 2;
+            case BLUE: return 3;
+            case NONE: return 4;
+            default: return 5;
+        }
+    }
+
+    private int getTypeOrder(CardType type) {
+        switch (type) {
+            case NUMBER: return 0;
+            case SKIP: return 1;
+            case REVERSE: return 2;
+            case DRAW_TWO: return 3;
+            case WILD: return 4;
+            case WILD_DRAW_FOUR: return 5;
+            default: return 6;
+        }
     }
 
     @FXML

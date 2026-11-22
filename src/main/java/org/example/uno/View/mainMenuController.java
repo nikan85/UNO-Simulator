@@ -1,5 +1,6 @@
 package org.example.uno.View;
 
+import javafx.application.Platform;
 import org.example.uno.Main;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -21,7 +22,8 @@ public class mainMenuController {
 
     @FXML
     void quit(ActionEvent event) {
-
+        Platform.exit();
+        System.exit(0);
     }
 
     @FXML
