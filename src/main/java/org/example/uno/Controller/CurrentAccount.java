@@ -8,12 +8,15 @@ public class CurrentAccount {
     public static void login(Account account) {
         currentAccount = account;
     }
+
     public static void logout() {
         currentAccount = null;
     }
+
     public static Account getCurrentAccount() {
         return currentAccount;
     }
+
     public static boolean isLoggedIn() {
         return currentAccount != null;
     }
